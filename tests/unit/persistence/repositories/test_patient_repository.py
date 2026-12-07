@@ -154,6 +154,22 @@ def test_a_national_id_that_is_not_eight_digits_is_rejected_before_touching_the_
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize("name", ["Juan@", "Ana1", "O'Brien", "García-López"])
+def test_a_name_with_symbols_or_digits_is_rejected_before_touching_the_database(
+    name: str,
+) -> None:
+    connection = FakeConnection()
+
+    with pytest.raises(InvalidPatientDataError) as raised:
+        PatientRepository(connection).find_or_create(
+            PatientDetails(first_name=name, national_id=NATIONAL_ID)
+        )
+
+    assert connection.calls == []
+    assert name not in str(raised.value)
+
+
+@pytest.mark.unit
 def test_running_out_of_codes_is_an_error_and_nothing_is_inserted() -> None:
     connection = FakeConnection([[], [], [{"last_code": "PAC999999"}]])
 

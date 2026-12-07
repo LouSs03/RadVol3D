@@ -11,6 +11,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from radvol3d.domain.enums import InputMode, OrganName, RemoteJobState, StageStatus, StudyStatus
+from radvol3d.domain.patient_rules import is_person_name
 
 # El mismo formato que valida la persistencia (storage_layout.STUDY_CODE_PATTERN).
 STUDY_CODE_REGEX = r"^[A-Za-z0-9_-]{1,64}$"
@@ -42,6 +43,16 @@ class PatientInput(BaseModel):
         """
         if isinstance(value, str):
             return value.strip() or None
+        return value
+
+    @field_validator("first_name", "last_name", mode="after")
+    @classmethod
+    def only_letters_and_spaces(cls, value: str | None) -> str | None:
+        """Nombre y apellido: solo letras (con tildes y ñ) y espacios, porque son de
+        personas. La persistencia lo vuelve a validar.
+        """
+        if value is not None and not is_person_name(value):
+            raise ValueError("El nombre y el apellido solo admiten letras y espacios.")
         return value
 
 
