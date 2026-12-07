@@ -53,6 +53,21 @@ def test_first_and_last_name_accept_up_to_80_characters() -> None:
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize("name", ["Ana María", "José", "Núñez", "De la Cruz", "Müller"])
+def test_a_name_with_letters_and_spaces_is_accepted(name: str) -> None:
+    assert PatientInput(first_name=name, last_name=name).first_name == name
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("name", ["Juan@", "Ana1", "O'Brien", "García-López", "#", "a_b"])
+def test_a_name_with_symbols_or_digits_is_rejected(name: str) -> None:
+    with pytest.raises(ValidationError):
+        PatientInput(first_name=name, last_name="Pérez")
+    with pytest.raises(ValidationError):
+        PatientInput(first_name="Ana", last_name=name)
+
+
+@pytest.mark.unit
 @pytest.mark.parametrize("national_id", ["1234567", "123456789", "1234567X", "abcdefgh"])
 def test_the_national_id_needs_eight_digits(national_id: str) -> None:
     with pytest.raises(ValidationError):

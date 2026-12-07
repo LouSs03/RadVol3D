@@ -20,6 +20,7 @@ from radvol3d.domain.exceptions import (
     PatientCodeExhaustedError,
     PersistenceError,
 )
+from radvol3d.domain.patient_rules import is_person_name
 from radvol3d.persistence.database_errors import execute_translated
 from radvol3d.persistence.repositories.row_mapping import patient_from_row
 
@@ -49,6 +50,11 @@ class PatientRepository:
         first_name, last_name, national_id = self._clean(details)
         if national_id is not None and NATIONAL_ID_PATTERN.fullmatch(national_id) is None:
             raise InvalidPatientDataError("El DNI debe tener exactamente ocho digitos.")
+        for name in (first_name, last_name):
+            if name is not None and not is_person_name(name):
+                raise InvalidPatientDataError(
+                    "El nombre y el apellido solo admiten letras y espacios."
+                )
 
         if first_name is None and last_name is None and national_id is None:
             return self._reference_patient()

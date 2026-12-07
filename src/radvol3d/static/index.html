@@ -970,6 +970,9 @@ const FIELD_OF_VIEW_MM = 320;
 const MAX_PROJECTION_BYTES = 1048576;
 const STUDY_CODE_REGEX = /^[A-Za-z0-9_-]{1,64}$/;
 const NATIONAL_ID_REGEX = /^[0-9]{8}$/;
+// Nombre y apellido: solo letras (con tildes y ñ) y espacios para nombres compuestos,
+// con el mismo criterio que el dominio (is_person_name). Se valida ya recortado.
+const NAME_REGEX = /^[\p{L} ]+$/u;
 const ORGAN_LABELS = { lung: 'Pulmón', liver: 'Hígado' };
 const STAGE_LABELS = {
   preprocessing: 'preprocesamiento', reconstruction: 'reconstrucción',
@@ -1497,6 +1500,15 @@ $('#f-patient-dni').addEventListener('input', (event) => {
   if (digits !== event.target.value) event.target.value = digits;
 });
 
+// Nombre y apellido: al escribir o pegar se quitan los simbolos y digitos; quedan
+// solo letras (con tildes y ñ) y espacios, igual que el DNI deja solo digitos.
+for (const id of ['#f-patient-name', '#f-patient-surname']) {
+  $(id).addEventListener('input', (event) => {
+    const letters = event.target.value.replace(/[^\p{L} ]/gu, '');
+    if (letters !== event.target.value) event.target.value = letters;
+  });
+}
+
 // El objeto patient del contrato. El DNI va solo si se escribio.
 function patient_input() {
   const patient = {
@@ -1523,6 +1535,11 @@ $('#study-card').addEventListener('submit', async (event) => {
   if (!patient.first_name || !patient.last_name) {
     show_new_error('El nombre y el apellido del paciente son obligatorios.');
     $(patient.first_name ? '#f-patient-surname' : '#f-patient-name').focus();
+    return;
+  }
+  if (!NAME_REGEX.test(patient.first_name) || !NAME_REGEX.test(patient.last_name)) {
+    show_new_error('El nombre y el apellido solo admiten letras y espacios.');
+    $(NAME_REGEX.test(patient.first_name) ? '#f-patient-surname' : '#f-patient-name').focus();
     return;
   }
   if (patient.national_id && !NATIONAL_ID_REGEX.test(patient.national_id)) {
