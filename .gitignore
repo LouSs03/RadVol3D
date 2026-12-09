@@ -42,4 +42,6 @@ notebooks/outputs/
 
 # Reportes generados por las pruebas (no son codigo)
 tests/unit/reports/
+tests/e2e/reports/
+tests/fixtures/reports/
 reporte_concurrencia*
