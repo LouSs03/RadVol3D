@@ -1,0 +1,66 @@
+{
+  "suite": "ml",
+  "repeatable": true,
+  "runs": [
+    {
+      "suite": "ml",
+      "repetition": 1,
+      "exit_code": 0,
+      "run_status": "passed",
+      "wall_time_sec": 202.6801488000001,
+      "collected_records": 9,
+      "executed": 8,
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "error": 0,
+        "skipped": 1
+      },
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "tests/ml",
+        "-m",
+        "ml",
+        "-v",
+        "-ra",
+        "--tb=short",
+        "--capture=tee-sys",
+        "-o",
+        "junit_family=xunit1",
+        "--junitxml=results.xml"
+      ]
+    },
+    {
+      "suite": "ml",
+      "repetition": 2,
+      "exit_code": 0,
+      "run_status": "passed",
+      "wall_time_sec": 216.47493629999917,
+      "collected_records": 9,
+      "executed": 8,
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "error": 0,
+        "skipped": 1
+      },
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "tests/ml",
+        "-m",
+        "ml",
+        "-v",
+        "-ra",
+        "--tb=short",
+        "--capture=tee-sys",
+        "-o",
+        "junit_family=xunit1",
+        "--junitxml=results.xml"
+      ]
+    }
+  ]
+}

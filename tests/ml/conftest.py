@@ -13,6 +13,7 @@ tests/integration/conftest.py, para el estudio de ejemplo.
 
 import hashlib
 import json
+import random
 from pathlib import Path
 
 import pytest
@@ -47,7 +48,14 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
 
 @pytest.fixture(autouse=True, scope="session")
 def requires_torch() -> None:
-    pytest.importorskip("torch", reason="Las pruebas ml necesitan el extra 'ml' (PyTorch).")
+    torch = pytest.importorskip("torch", reason="Las pruebas ml necesitan el extra 'ml' (PyTorch).")
+    import numpy as np
+
+    random.seed(42)
+    np.random.seed(42)
+    torch.manual_seed(42)
+    torch.set_num_threads(4)
+    torch.use_deterministic_algorithms(True)
 
 
 def sha256_of(path: Path) -> str:

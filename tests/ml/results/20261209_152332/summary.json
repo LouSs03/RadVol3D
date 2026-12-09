@@ -1,0 +1,58 @@
+{
+  "suite": "ml",
+  "repeatable": true,
+  "runs": [
+    {
+      "suite": "ml",
+      "repetition": 1,
+      "exit_code": 1,
+      "run_status": "failed",
+      "wall_time_sec": 219.30403169999954,
+      "collected_records": 9,
+      "executed": 8,
+      "counts": {
+        "passed": 7,
+        "failed": 1,
+        "error": 0,
+        "skipped": 1
+      },
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "tests/ml",
+        "-m",
+        "ml",
+        "-v",
+        "-ra",
+        "--junitxml=results.xml"
+      ]
+    },
+    {
+      "suite": "ml",
+      "repetition": 2,
+      "exit_code": 1,
+      "run_status": "failed",
+      "wall_time_sec": 216.39059150000048,
+      "collected_records": 9,
+      "executed": 8,
+      "counts": {
+        "passed": 7,
+        "failed": 1,
+        "error": 0,
+        "skipped": 1
+      },
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "tests/ml",
+        "-m",
+        "ml",
+        "-v",
+        "-ra",
+        "--junitxml=results.xml"
+      ]
+    }
+  ]
+}

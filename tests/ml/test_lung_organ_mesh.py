@@ -14,6 +14,7 @@ RADVOL3D_LUNG_CASES_DIR o, si no esta definida, de src/projection. Sin casos, la
 se omite.
 """
 
+import hashlib
 import io
 import os
 from pathlib import Path
@@ -62,7 +63,7 @@ def reconstruction(model_artifacts) -> NeuralEn1Strategy:
 @pytest.mark.skipif(not CASES, reason=f"No hay casos de pulmon en {CASES_DIR}.")
 @pytest.mark.parametrize("case", CASES or ["sin_casos"])
 def test_the_lung_mesh_of_a_real_study_is_lung_and_not_body(
-    case: str, reconstruction: NeuralEn1Strategy
+    case: str, reconstruction: NeuralEn1Strategy, record_property
 ) -> None:
     loader = ProjectionLoader()
     files = [
@@ -78,9 +79,21 @@ def test_the_lung_mesh_of_a_real_study_is_lung_and_not_body(
     assert lungs.any()
     purity = float((original[lungs] <= threshold_otsu(original)).mean())
     assert purity >= MIN_PURITY, f"{case}: solo {purity:.0%} de la region es aire o pulmon"
-    assert lungs.sum() <= MAX_FRACTION_OF_TISSUE_REGION * tissue.sum()
-    glb = MarchingCubesStrategy(organ_region=LungAirRegion()).build_meshes(
-        volume, np.zeros(volume.shape, np.uint8), []
-    ).organ
+    fraction = float(lungs.sum() / tissue.sum())
+    assert fraction <= MAX_FRACTION_OF_TISSUE_REGION
+    glb = (
+        MarchingCubesStrategy(organ_region=LungAirRegion())
+        .build_meshes(volume, np.zeros(volume.shape, np.uint8), [])
+        .organ
+    )
     scene = trimesh.load(io.BytesIO(glb), file_type="glb")
-    assert sum(len(geometry.vertices) for geometry in scene.geometry.values()) > 0
+    vertices = sum(len(geometry.vertices) for geometry in scene.geometry.values())
+    assert vertices > 0
+    record_property("lung_region_purity", purity)
+    record_property("fraction_of_tissue_region", fraction)
+    record_property("organ_vertices", vertices)
+    for file in [
+        CASES_DIR / f"{case}_vol.npy",
+        *(CASES_DIR / f"{case}_angle_{angle}.npy" for angle in config.PROJECTION_ANGLES),
+    ]:
+        record_property(f"input_sha256_{file.name}", hashlib.sha256(file.read_bytes()).hexdigest())
