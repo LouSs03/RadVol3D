@@ -45,3 +45,7 @@ tests/unit/reports/
 tests/e2e/reports/
 tests/fixtures/reports/
 reporte_concurrencia*
+tests/architecture/reports/
+
+# Evidencias de las mediciones de calidad
+evidencias/
