@@ -39,3 +39,7 @@ Thumbs.db
 
 # Salidas de cuadernos
 notebooks/outputs/
+
+# Reportes generados por las pruebas (no son codigo)
+tests/unit/reports/
+reporte_concurrencia*
