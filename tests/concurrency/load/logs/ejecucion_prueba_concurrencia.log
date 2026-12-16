@@ -1,0 +1,30 @@
+==============================================================
+ LOG DE EJECUCION - PRUEBA DE CONCURRENCIA (CARGA) - RadVol3D
+ Herramienta: Locust 2.48.0
+ Comando: locust -f tests/concurrency/load/locustfile.py --headless -u 10 -r 2 -t 1m --html reporte_concurrencia.html
+ Fecha de la corrida: 2026-12-07 13:05:26 a 13:06:25 (59 s)
+ Host objetivo: http://127.0.0.1:8000
+ Usuarios concurrentes: 10 (arranque de 2 por segundo)
+==============================================================
+
+RESULTADO GLOBAL: 183 peticiones | 0 fallos | 0 excepciones | 100% exito | 3.08 req/s
+
+Estadisticas por endpoint:
+Type    Name                              # Reqs  # Fails  Avg(ms)  Min(ms)  Max(ms)   RPS
+------  --------------------------------  ------  -------  -------  -------  -------  -----
+GET     GET /health                           61        0     5.27        3       19   1.03
+GET     GET /studies (historial)              47        0  1876.79      531     3830   0.79
+GET     GET /studies/{codigo}/status          25        0  2371.99     1056     4470   0.42
+POST    POST /studies                         25        0  3948.26     2458     7309   0.42
+DELETE  DELETE /studies/{codigo}              25        0  2861.29     1765     4545   0.42
+------  --------------------------------  ------  -------  -------  -------  -------  -----
+        Aggregated                           183        0  1738.09        3     7309   3.08
+
+Nota: el reporte HTML completo con graficas (RPS, tiempos de respuesta y
+distribucion de peticiones) esta en el archivo reporte_concurrencia.html
+de esta misma carpeta.
+
+Observacion de alcance: con 10 usuarios el sistema respondio al 100% sin errores.
+En una corrida previa con 50 usuarios aparecieron errores HTTP 503 por saturacion
+del pool de conexiones (max. 4 conexiones, timeout 10 s), lo que marca el limite
+del servidor en su configuracion actual.

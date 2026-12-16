@@ -23,6 +23,10 @@ def body(**patient) -> dict:
 
 @pytest.mark.unit
 def test_an_invalid_national_id_is_rejected_without_echoing_it(client) -> None:
+    """Escenario: se crea un estudio con un DNI mal formado ("1234567X").
+    Resultado esperado: responde 422 con el detalle en formato propio (loc, msg,
+    type) y sin devolver el DNI recibido en ninguna parte de la respuesta.
+    """
     response = client.post("/studies", json=body(national_id="1234567X"))
 
     assert response.status_code == 422
@@ -35,6 +39,10 @@ def test_an_invalid_national_id_is_rejected_without_echoing_it(client) -> None:
 
 @pytest.mark.unit
 def test_a_name_too_long_is_rejected_without_echoing_it(client) -> None:
+    """Escenario: se crea un estudio con un nombre que excede el largo permitido.
+    Resultado esperado: responde 422 sin devolver el nombre recibido y sin incluir el
+    campo `input` en el detalle del error.
+    """
     long_name = "Maximiliana" * 8  # 88 caracteres
 
     response = client.post("/studies", json=body(first_name=long_name))
@@ -57,6 +65,11 @@ def test_a_name_too_long_is_rejected_without_echoing_it(client) -> None:
 def test_no_error_response_or_log_has_the_patient_data_that_was_sent(
     client, caplog, error: Exception
 ) -> None:
+    """Escenario: el servicio falla con distintos errores al crear un estudio que
+    incluye nombre, apellido y DNI reales del paciente.
+    Resultado esperado: ni la respuesta de error ni los registros (logs) contienen
+    esos datos personales, sea cual sea el error producido.
+    """
     client.app.state.services.study_service.create_study.side_effect = error
 
     with caplog.at_level("DEBUG"):

@@ -1,8 +1,88 @@
-# Pruebas de punta a punta (caja negra)
+# Pruebas E2E (punta a punta)
 
-Entran por HTTP y comprueban el resultado sin conocer nada de lo que pasa por
-dentro. Son las pruebas de caja negra del proyecto. Se marcan con
-`@pytest.mark.e2e` y necesitan el servicio levantado.
+Pruebas de caja negra que verifican el recorrido completo del sistema a través de
+su API HTTP, desde el registro de un estudio hasta la descarga de sus mallas 3D,
+la apertura del visor y su eliminación final.
 
-Ejemplo: subir cuatro imagenes y recibir el volumen reconstruido junto con el
-identificador del estudio.
+---
+
+## 1. Escenario
+
+La prueba ingresa únicamente por HTTP mediante `TestClient` sobre la aplicación
+real levantada con `tests/e2e/app_with_fakes.py`, conectada a la instancia de
+prueba de Supabase (`.env.test`) y con las estrategias dobles de
+`tests/fixtures/fake_strategies.py` para evitar la dependencia de PyTorch y pesos.
+Está marcada con `@pytest.mark.e2e` y valida de punta a punta:
+
+| Archivo | Qué comprueba |
+|---|---|
+| `tests/e2e/app_with_fakes.py` | Levanta `FastAPI` con su `lifespan`, routers, repositorios y almacenamiento reales contra `.env.test`, inyectando estrategias dobles |
+| `tests/e2e/test_http_flow.py` | Ciclo completo: `POST /studies` (201) → `POST /projections` (201, 4 ángulos) → `POST /process` (202) → `GET /status` (4 etapas `completed`) → `GET /result` (1 lesión pulmonar) → descarga de 3 mallas `.glb` (`glTF`) y volumen `.npy` → `GET /viewer/{code}` (`text/html`) → `DELETE /studies/{code}` (204) y verificación `404` |
+
+El estudio temporal usa el prefijo `it_`, no envía datos personales (emplea el
+paciente de referencia) y se elimina automáticamente en un bloque `finally`.
+
+---
+
+## 2. Datos técnicos
+
+| Dato | Valor |
+|---|---|
+| Framework | pytest + FastAPI `TestClient` |
+| Marcador | `e2e` (definido en `pyproject.toml`) |
+| Requisito previo | Archivo `.env.test` en la raíz con las 4 variables de Supabase de prueba |
+| Intérprete | `.venv\Scripts\python.exe` (lo elige el script automáticamente) |
+| Script de ejecución | `tests/e2e/run_e2e_tests.ps1` |
+| Conversor de reporte | `tests/unit/junit_a_html.py` (solo biblioteca estándar) |
+
+### Ejecutar con el script (recomendado)
+
+Desde la **raíz del proyecto** (`RadVol3D`), en PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tests\e2e\run_e2e_tests.ps1
+```
+
+El script se ubica en la raíz, usa el Python de `.venv`, corre las pruebas
+marcadas como `e2e`, genera el JUnit XML y lo convierte en un documento HTML
+ordenado.
+
+### Ejecutar a mano (sin el script)
+
+```powershell
+.venv\Scripts\python.exe -m pytest tests/e2e -m e2e -v
+```
+
+> Si no existe `.env.test` en la raíz del proyecto, la prueba se omite de forma
+> segura (`SKIPPED`) para nunca tocar la base de datos de producción definida en `.env`.
+
+---
+
+## 3. Salidas
+
+Los reportes se generan en `tests\e2e\reports\`:
+
+| Archivo | Contenido |
+|---|---|
+| `e2e_results.html` | **Documento ordenado**: resumen (total, pasaron, fallaron, errores, omitidas) + tabla con estado, duración y log en caso de fallo. Ábrelo en el navegador. |
+| `e2e_results.xml` | Resultados en formato JUnit XML (estándar para CI u otros visores) |
+
+> La carpeta `tests/e2e/reports/` está en `.gitignore`: son resultados de ejecución,
+> no código, por eso no se suben al repositorio.
+
+### Resultado documentado (ejecución de referencia)
+
+Ejecutando `run_e2e_tests.ps1` contra la instancia de Supabase de prueba:
+
+| Métrica | Valor |
+|---|---|
+| Pruebas ejecutadas | 1 |
+| Pasaron | **1** |
+| Fallaron | 0 |
+| Errores | 0 |
+| Omitidas | 0 |
+| Duración | ~242.09 s (4 min 02 s) |
+
+**Lectura:** el flujo HTTP completo pasa al 100 %, verificando la integración real
+de FastAPI, PostgreSQL, Supabase Storage, descarga de archivos binarios (`.glb` y
+`.npy`), renderizado de la ruta del visor y borrado limpio del estudio temporal.
