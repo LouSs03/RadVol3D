@@ -28,6 +28,11 @@ def app_raising(error: Exception) -> TestClient:
 
 @pytest.mark.unit
 def test_a_failed_stage_is_a_server_error_with_its_spanish_message() -> None:
+    """Escenario: un endpoint lanza `StageFailedError` (una etapa del procesamiento
+    falló).
+    Resultado esperado: la API responde 500 con el mensaje en español de la etapa y
+    el estudio.
+    """
     client = app_raising(StageFailedError("it_a", StageNumber.SEGMENTATION))
 
     response = client.get("/falla")
@@ -38,6 +43,10 @@ def test_a_failed_stage_is_a_server_error_with_its_spanish_message() -> None:
 
 @pytest.mark.unit
 def test_deleting_a_study_in_progress_is_a_conflict() -> None:
+    """Escenario: un endpoint lanza `StudyInProgressError` (se intenta operar sobre un
+    estudio que se está procesando).
+    Resultado esperado: la API responde 409 (conflicto) con el mensaje en español.
+    """
     client = app_raising(StudyInProgressError("El estudio it_a se esta procesando."))
 
     response = client.get("/falla")
@@ -55,6 +64,10 @@ def test_deleting_a_study_in_progress_is_a_conflict() -> None:
     ],
 )
 def test_a_duplicate_or_a_wrong_state_is_a_conflict(error: Exception) -> None:
+    """Escenario: un endpoint lanza un error de estudio duplicado o de estado
+    inválido.
+    Resultado esperado: la API responde 409 (conflicto) con el mensaje del error.
+    """
     client = app_raising(error)
 
     response = client.get("/falla")
@@ -90,6 +103,11 @@ STATUS_TABLE = {
 @pytest.mark.unit
 @pytest.mark.parametrize(("name", "code"), sorted(STATUS_TABLE.items()))
 def test_each_domain_error_has_its_http_code_and_its_message(name: str, code: int) -> None:
+    """Escenario: cada error del dominio de la tabla (not found, inválido, conflicto,
+    no disponible, etc.) se lanza desde un endpoint.
+    Resultado esperado: la API lo traduce al código HTTP que le corresponde y conserva
+    su mensaje.
+    """
     error = getattr(domain_errors, name)(f"Mensaje de {name}.")
     client = app_raising(error)
 
@@ -101,6 +119,12 @@ def test_each_domain_error_has_its_http_code_and_its_message(name: str, code: in
 
 @pytest.mark.unit
 def test_an_unexpected_error_is_a_generic_server_error_without_its_text(caplog) -> None:
+    """Escenario: un endpoint lanza un error inesperado con un detalle interno
+    sensible.
+    Resultado esperado: la API responde 500 con un mensaje genérico, sin filtrar el
+    detalle ni el traceback en la respuesta; el tipo del error sí se registra en el
+    log, pero no el dato sensible.
+    """
     client = app_raising(RuntimeError("detalle interno con una-clave"))
 
     with caplog.at_level("ERROR"):
@@ -127,6 +151,12 @@ def test_an_unexpected_error_is_a_generic_server_error_without_its_text(caplog) 
     ],
 )
 def test_the_radiograph_mode_errors_have_their_codes(name: str, status_code: int) -> None:
+    """Escenario: cada error del modo de una radiografía (inválida, demasiado grande,
+    servicio no disponible, demasiados estudios activos, fallo remoto) se lanza desde
+    un endpoint.
+    Resultado esperado: la API responde con el código HTTP específico de cada caso
+    (422, 413, 503, 429, 502) y conserva el mensaje en español.
+    """
     client = app_raising(getattr(domain_errors, name)("Mensaje en espanol"))
 
     response = client.get("/falla")
