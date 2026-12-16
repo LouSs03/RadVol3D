@@ -11,9 +11,9 @@ pertenecen al log enlazado: no se suman como si procedieran de una única ejecuc
 | ML | [README y casos](ml/README.md) | [PowerShell](ml/run_ml_tests.ps1) | [Tablas y registros: 8 aprobadas y 1 omitida por repetición](ml/results/20261209_153526/section_5_tables.md), dos procesos. |
 | Arquitectura | [README](architecture/README.md) y [casos](architecture/CASOS_DE_PRUEBA.md) | [PowerShell](architecture/run_architecture_tests.ps1) o [Shell](architecture/run_architecture_tests.sh) | [JUnit: 9 aprobadas](architecture/logs/architecture_results.xml) y [registro de repeticiones](architecture/logs/determinismo.txt). |
 | Concurrencia y carga | [Casos concurrentes](concurrency/README.md) y [escenario Locust](concurrency/load/README.md) | [Locust](concurrency/load/locustfile.py) | [Log: 183 solicitudes, 10 usuarios y 0 fallos](concurrency/load/logs/ejecucion_prueba_concurrencia.log). Los conteos son solicitudes HTTP. |
-| E2E / caja negra | [README y recorrido HTTP](e2e/README.md) | [PowerShell](e2e/run_e2e_tests.ps1) | El README del equipo declara una ejecución aprobada. Falta un log de ejecución versionado en esta carpeta para respaldar ese resultado; no se presenta aquí como verificado. |
+| E2E / caja negra | [README](e2e/README.md) y [casos](e2e/CASOS_DE_PRUEBA.md) | [PowerShell](e2e/run_e2e_tests.ps1) | [Log con dobles: 1 aprobada (70.33 s)](e2e/logs/ejecucion_pruebas_e2e.log) y [log con pesos reales EN-1/EN-2: 1 aprobada (167.53 s)](e2e/logs/ejecucion_pruebas_e2e_pesos_reales.log). |
 
-Los [dobles de prueba](fixtures/README.md) son recursos de apoyo para escenarios
+Los [dobles de prueba](fixtures/README.md) ([casos](fixtures/CASOS_DE_PRUEBA.md), [log: 11 aprobadas](fixtures/logs/ejecucion_pruebas_fixtures.log)) son recursos de apoyo para escenarios
 controlados. Las pruebas del visor están en [unit/web](unit/web/) y se ejecutan
 con `node --test "tests/unit/web/*.js"`.
 
