@@ -36,6 +36,11 @@ def service(client):
 
 @pytest.mark.unit
 def test_the_result_has_service_urls_and_one_row_per_lesion(client, service) -> None:
+    """Escenario: se consulta el resultado de un estudio con dos lesiones y mallas.
+    Resultado esperado: responde 200 con URLs del servicio (malla del órgano, del
+    tumor y volumen) y una fila por lesión, sin exponer identificadores internos ni
+    rutas de almacenamiento.
+    """
     service.get_completed_result.return_value = stored_result()
 
     response = client.get(f"/studies/{CODE}/result")
@@ -72,6 +77,9 @@ def test_the_result_has_service_urls_and_one_row_per_lesion(client, service) -> 
 
 @pytest.mark.unit
 def test_a_result_without_lesions_has_an_empty_list(client, service) -> None:
+    """Escenario: se consulta el resultado de un estudio sin lesiones.
+    Resultado esperado: responde 200 con la lista de lesiones vacía.
+    """
     service.get_completed_result.return_value = StoredResult(CODE)
 
     response = client.get(f"/studies/{CODE}/result")
@@ -82,6 +90,10 @@ def test_a_result_without_lesions_has_an_empty_list(client, service) -> None:
 
 @pytest.mark.unit
 def test_the_result_of_an_unfinished_study_is_a_conflict(client, service) -> None:
+    """Escenario: se consulta el resultado de un estudio que aún no terminó.
+    Resultado esperado: responde 409 (conflicto) con el mensaje de que el resultado solo
+    existe cuando el estudio termina.
+    """
     message = f"El estudio '{CODE}' esta en processing: el resultado solo existe cuando termina."
     service.get_completed_result.side_effect = InvalidStudyStateError(message)
 
@@ -97,6 +109,10 @@ def test_the_result_of_an_unfinished_study_is_a_conflict(client, service) -> Non
     [("organ.glb", ResultFile.ORGAN_MESH), ("tumor.glb", ResultFile.TUMOR_MESH)],
 )
 def test_the_meshes_are_served_as_glb(client, service, path: str, file: ResultFile) -> None:
+    """Escenario: se descarga la malla del órgano o la del tumor.
+    Resultado esperado: responde 200 con el tipo de contenido glTF binario y el
+    contenido de la malla, pidiéndola al servicio con el archivo correcto.
+    """
     service.read_result_file.return_value = b"glTF-malla"
 
     response = client.get(f"/studies/{CODE}/result/{path}")
@@ -109,6 +125,10 @@ def test_the_meshes_are_served_as_glb(client, service, path: str, file: ResultFi
 
 @pytest.mark.unit
 def test_the_volume_is_an_attachment(client, service) -> None:
+    """Escenario: se descarga el volumen del estudio.
+    Resultado esperado: responde 200 como archivo adjunto (attachment) con el nombre y
+    el tipo de contenido correctos.
+    """
     service.read_result_file.return_value = b"\x93NUMPY-volumen"
 
     response = client.get(f"/studies/{CODE}/result/volume.npy")
@@ -124,6 +144,10 @@ def test_the_volume_is_an_attachment(client, service) -> None:
 
 @pytest.mark.unit
 def test_a_lesion_mesh_is_served_by_its_number(client, service) -> None:
+    """Escenario: se descarga la malla de una lesión por su número.
+    Resultado esperado: responde 200 con la malla glTF binaria, pidiéndola al servicio
+    por ese número de lesión.
+    """
     service.read_lesion_mesh.return_value = b"glTF-lesion-2"
 
     response = client.get(f"/studies/{CODE}/result/lesions/2.glb")
@@ -136,6 +160,10 @@ def test_a_lesion_mesh_is_served_by_its_number(client, service) -> None:
 
 @pytest.mark.unit
 def test_a_lesion_number_outside_the_list_is_not_found(client, service) -> None:
+    """Escenario: se descarga la malla de una lesión que no existe (número fuera de
+    rango).
+    Resultado esperado: responde 404 (no encontrado).
+    """
     service.read_lesion_mesh.side_effect = StorageObjectNotFoundError(
         f"El estudio '{CODE}' no tiene la lesion 9."
     )
@@ -148,6 +176,9 @@ def test_a_lesion_number_outside_the_list_is_not_found(client, service) -> None:
 @pytest.mark.unit
 @pytest.mark.parametrize("number", ["0", "abc"])
 def test_a_lesion_number_that_is_not_positive_is_invalid(client, service, number: str) -> None:
+    """Escenario: se descarga una lesión con un número inválido (cero o no numérico).
+    Resultado esperado: responde 422 y no se consulta la malla al servicio.
+    """
     response = client.get(f"/studies/{CODE}/result/lesions/{number}.glb")
 
     assert response.status_code == 422
@@ -156,6 +187,9 @@ def test_a_lesion_number_that_is_not_positive_is_invalid(client, service, number
 
 @pytest.mark.unit
 def test_a_download_of_an_unfinished_study_is_a_conflict(client, service) -> None:
+    """Escenario: se descarga un archivo de resultado de un estudio que aún no terminó.
+    Resultado esperado: responde 409 (conflicto).
+    """
     service.read_result_file.side_effect = InvalidStudyStateError("esta en pending")
 
     response = client.get(f"/studies/{CODE}/result/organ.glb")
