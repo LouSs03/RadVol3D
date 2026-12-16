@@ -1,0 +1,45 @@
+
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\LENOVO\Downloads\RadVol3D\RadVol3D\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\LENOVO
+plugins: anyio-4.15.1, asyncio-1.4.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 1 item
+
+..\..\..\.gemini\antigravity\brain\92809a28-dd6e-4f8a-82f8-0b63fec3041b\scratch\test_e2e_real_weights.py::test_e2e_http_flow_with_real_weights 
+[1/8] GET /health -> 200 OK: {'status': 'ok', 'version': '0.1.0', 'grid_size': 128, 'mm_per_voxel': 2.5, 'projection_angles': [0, 45, 90, 135]}
+[2/8] POST /studies (it_real_56527cd6a5) -> 201 pending
+[3/8] POST /projections -> 201 angles=[0, 45, 90, 135]
+[4/8] POST /process -> 202 Accepted (ejecutando EN-1 + EN-2 reales...)
+[5/8] GET /status -> 200 completed | total_time_sec=117.06s | model=reconstruction_en1
+[6/8] GET /result -> 200 | lesiones=0 | organ.glb=540,804 B | tumor.glb=172 B | volume.npy=8,388,736 B
+[7/8] GET /viewer -> 200 text/html
+[8/8] DELETE /studies -> 204 | GET /status -> 404 (estudio temporal eliminado)
+PASSED
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\LENOVO\Downloads\RadVol3D\RadVol3D\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+.gemini/antigravity/brain/92809a28-dd6e-4f8a-82f8-0b63fec3041b/scratch/test_e2e_real_weights.py::test_e2e_http_flow_with_real_weights
+.gemini/antigravity/brain/92809a28-dd6e-4f8a-82f8-0b63fec3041b/scratch/test_e2e_real_weights.py::test_e2e_http_flow_with_real_weights
+  C:\Users\LENOVO\Downloads\RadVol3D\RadVol3D\.venv\Lib\site-packages\supabase\_sync\client.py:264: DeprecationWarning: The 'timeout' parameter is deprecated. Please configure it in the http client instead.
+    return SyncStorageClient(
+
+.gemini/antigravity/brain/92809a28-dd6e-4f8a-82f8-0b63fec3041b/scratch/test_e2e_real_weights.py::test_e2e_http_flow_with_real_weights
+.gemini/antigravity/brain/92809a28-dd6e-4f8a-82f8-0b63fec3041b/scratch/test_e2e_real_weights.py::test_e2e_http_flow_with_real_weights
+  C:\Users\LENOVO\Downloads\RadVol3D\RadVol3D\.venv\Lib\site-packages\supabase\_sync\client.py:264: DeprecationWarning: The 'verify' parameter is deprecated. Please configure it in the http client instead.
+    return SyncStorageClient(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: C:\Users\LENOVO\.gemini\antigravity\brain\92809a28-dd6e-4f8a-82f8-0b63fec3041b\scratch\e2e_real_weights_results.xml -
+================== 1 passed, 5 warnings in 167.53s (0:02:47) ==================
+FullName                                                                                            MB
+--------                                                                                            --
+C:\Users\LENOVO\Downloads\RadVol3D\RadVol3D\.cache\models\reconstruction_en1\1.0.0\weights.pth   22.47
+C:\Users\LENOVO\Downloads\RadVol3D\RadVol3D\.cache\models\reconstruction_x2ct\1.0.0\weights.pth 112.63
+C:\Users\LENOVO\Downloads\RadVol3D\RadVol3D\.cache\models\segmentation_lung\1.0.0\weights.pth     23.7
+
+

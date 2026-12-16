@@ -1,0 +1,36 @@
+Proyecto: C:\Users\LENOVO\Downloads\RadVol3D\RadVol3D
+Ejecutando pruebas de validacion de fixtures...
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\LENOVO\Downloads\RadVol3D\RadVol3D\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\LENOVO\Downloads\RadVol3D\RadVol3D
+configfile: pyproject.toml
+plugins: anyio-4.15.1, asyncio-1.4.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 11 items
+
+tests/unit/services/test_fake_strategies.py::test_fake_reconstruction_returns_the_expected_volume PASSED [  9%]
+tests/unit/services/test_fake_strategies.py::test_fake_reconstruction_depends_on_the_projections PASSED [ 18%]
+tests/unit/services/test_fake_strategies.py::test_fake_segmentation_delivers_confidence_per_voxel PASSED [ 27%]
+tests/unit/services/test_fake_strategies.py::test_fake_segmentation_summary_has_what_the_result_store_requires PASSED [ 36%]
+tests/unit/services/test_fake_strategies.py::test_fake_segmentation_regions_match_their_mask_like_en2 PASSED [ 45%]
+tests/unit/services/test_fake_strategies.py::test_fake_meshing_returns_organ_tumor_and_one_glb_per_region PASSED [ 54%]
+tests/unit/services/test_fake_strategies.py::test_fake_meshing_without_regions_has_no_lesion_meshes PASSED [ 63%]
+tests/unit/services/test_fake_strategies.py::test_recording_progress_keeps_the_events_in_order PASSED [ 72%]
+tests/unit/services/test_fake_strategies.py::test_recording_progress_can_fail_on_a_chosen_event PASSED [ 81%]
+tests/unit/services/test_fake_strategies.py::test_recording_progress_is_safe_between_threads PASSED [ 90%]
+tests/unit/services/test_fake_strategies.py::test_four_valid_files_are_npy_without_pickle_one_per_angle PASSED [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\LENOVO\Downloads\RadVol3D\RadVol3D\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: C:\Users\LENOVO\Downloads\RadVol3D\RadVol3D\tests\fixtures\reports\fixtures_results.xml -
+======================== 11 passed, 1 warning in 0.33s ========================
+Documento HTML generado: C:\Users\LENOVO\Downloads\RadVol3D\RadVol3D\tests\fixtures\reports\fixtures_results.html
+
+TODAS LAS PRUEBAS DE FIXTURES PASARON.
+Reporte JUnit XML : C:\Users\LENOVO\Downloads\RadVol3D\RadVol3D\tests\fixtures\reports\fixtures_results.xml
+Documento HTML    : C:\Users\LENOVO\Downloads\RadVol3D\RadVol3D\tests\fixtures\reports\fixtures_results.html
