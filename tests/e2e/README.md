@@ -17,7 +17,8 @@ Está marcada con `@pytest.mark.e2e` y valida de punta a punta:
 | Archivo | Qué comprueba |
 |---|---|
 | `tests/e2e/app_with_fakes.py` | Levanta `FastAPI` con su `lifespan`, routers, repositorios y almacenamiento reales contra `.env.test`, inyectando estrategias dobles |
-| `tests/e2e/test_http_flow.py` | Ciclo completo: `POST /studies` (201) → `POST /projections` (201, 4 ángulos) → `POST /process` (202) → `GET /status` (4 etapas `completed`) → `GET /result` (1 lesión pulmonar) → descarga de 3 mallas `.glb` (`glTF`) y volumen `.npy` → `GET /viewer/{code}` (`text/html`) → `DELETE /studies/{code}` (204) y verificación `404` |
+| `tests/e2e/test_http_flow.py` | Ciclo completo con estrategias dobles: `POST /studies` (201) → `POST /projections` (201, 4 ángulos) → `POST /process` (202) → `GET /status` (4 etapas `completed`) → `GET /result` (1 lesión pulmonar) → descarga de 3 mallas `.glb` (`glTF`) y volumen `.npy` → `GET /viewer/{code}` (`text/html`) → `DELETE /studies/{code}` (204) y verificación `404` |
+| `tests/e2e/test_http_flow_real_weights.py` | Recorrido completo por HTTP usando `radvol3d.main:create_app()` y los **pesos reales** (`EN-1` + `EN-2` + `MarchingCubes`) descargados desde `MODEL_BUCKET` (`@pytest.mark.e2e`, `@pytest.mark.ml`) |
 
 El estudio temporal usa el prefijo `it_`, no envía datos personales (emplea el
 paciente de referencia) y se elimina automáticamente en un bloque `finally`.
@@ -86,3 +87,17 @@ Ejecutando `run_e2e_tests.ps1` contra la instancia de Supabase de prueba:
 **Lectura:** el flujo HTTP completo pasa al 100 %, verificando la integración real
 de FastAPI, PostgreSQL, Supabase Storage, descarga de archivos binarios (`.glb` y
 `.npy`), renderizado de la ruta del visor y borrado limpio del estudio temporal.
+
+### Resultado documentado con pesos reales (`test_http_flow_real_weights.py`)
+
+Ejecutando `pytest tests/e2e/test_http_flow_real_weights.py -v` con `EN-1` (22.47 MB),
+`EN-2` (23.70 MB), `MarchingCubes` y proyecciones reales de `LUNA16`:
+
+| Métrica | Valor |
+|---|---|
+| Pruebas ejecutadas | 1 |
+| Pasaron | **1** |
+| Fallaron / Errores | 0 |
+| Tiempo de procesamiento (`total_time_sec`) | 117.06 s (`reconstruction_en1`) |
+| Duración total de prueba | 167.53 s (2 min 47 s) |
+| Artefactos descargados y verificados | `organ.glb` (540,804 B), `tumor.glb` (172 B), `volume.npy` (8,388,736 B) |
