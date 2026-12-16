@@ -20,6 +20,10 @@ def service(client):
 
 @pytest.mark.unit
 def test_an_existing_study_gets_the_viewer_page(client, service) -> None:
+    """Escenario: se abre el visor de un estudio que existe.
+    Resultado esperado: responde 200 con la página HTML del visor y consulta el estudio
+    por su código.
+    """
     service.get_study.return_value = Study(CODE, OrganName.LUNG, StudyStatus.COMPLETED)
 
     response = client.get(f"/viewer/{CODE}")
@@ -32,6 +36,10 @@ def test_an_existing_study_gets_the_viewer_page(client, service) -> None:
 
 @pytest.mark.unit
 def test_an_unknown_study_gets_the_same_page_with_not_found(client, service) -> None:
+    """Escenario: se abre el visor de un estudio que no existe.
+    Resultado esperado: responde 404 pero entrega la misma página HTML del visor (que
+    mostrará el aviso de no encontrado del lado del cliente).
+    """
     service.get_study.side_effect = StudyNotFoundError(f"No existe el estudio '{CODE}'.")
 
     response = client.get(f"/viewer/{CODE}")
@@ -43,6 +51,9 @@ def test_an_unknown_study_gets_the_same_page_with_not_found(client, service) -> 
 
 @pytest.mark.unit
 def test_an_invalid_code_is_a_bad_request(client, service) -> None:
+    """Escenario: se abre el visor con un código de estudio inválido (con espacio).
+    Resultado esperado: responde 400 (petición incorrecta).
+    """
     service.get_study.side_effect = InvalidStudyIdError("codigo invalido")
 
     response = client.get("/viewer/con%20espacio")
@@ -52,6 +63,10 @@ def test_an_invalid_code_is_a_bad_request(client, service) -> None:
 
 @pytest.mark.unit
 def test_the_page_uses_absolute_paths_for_its_own_files() -> None:
+    """Escenario: se revisa el HTML del visor que se sirve en cualquier ruta /viewer/*.
+    Resultado esperado: enlaza sus archivos (CSS y JS) con rutas absolutas, no
+    relativas, para que carguen bien aunque la URL tenga el código del estudio.
+    """
     page = VIEWER_HTML.read_text(encoding="utf-8")
 
     assert 'href="/css/main.css"' in page
@@ -62,6 +77,10 @@ def test_the_page_uses_absolute_paths_for_its_own_files() -> None:
 
 @pytest.mark.unit
 def test_three_js_comes_from_an_import_map_with_a_fixed_version() -> None:
+    """Escenario: se revisa cómo el visor carga la librería three.js.
+    Resultado esperado: usa un import map con una única versión fija (número exacto),
+    sin referencias a "latest", para que la carga sea reproducible.
+    """
     page = VIEWER_HTML.read_text(encoding="utf-8")
 
     assert '<script type="importmap">' in page
