@@ -1,0 +1,101 @@
+Comprobacion de determinismo - 2026-12-15 20:10:32
+Maquina: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 | LAPTOP-L5U7970O
+Python: Python 3.12.3
+Commit: 8707a1a
+Repeticiones solicitadas: 3
+
+===== REPETICION 1 =====
+/home/pals/RadVol3D/venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:300: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the "fixture" caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/pals/RadVol3D/venv/bin/python
+rootdir: /home/pals/RadVol3D
+configfile: pyproject.toml
+plugins: asyncio-1.4.1, cov-7.1.0, anyio-4.15.1
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 9 items
+
+tests/architecture/test_layer_boundaries.py::test_a_layer_only_imports_the_allowed_layers[api] PASSED [ 11%]
+tests/architecture/test_layer_boundaries.py::test_a_layer_only_imports_the_allowed_layers[domain] PASSED [ 22%]
+tests/architecture/test_layer_boundaries.py::test_a_layer_only_imports_the_allowed_layers[persistence] PASSED [ 33%]
+tests/architecture/test_layer_boundaries.py::test_a_layer_only_imports_the_allowed_layers[services] PASSED [ 44%]
+tests/architecture/test_layer_boundaries.py::test_a_layer_does_not_import_forbidden_libraries[api] PASSED [ 55%]
+tests/architecture/test_layer_boundaries.py::test_a_layer_does_not_import_forbidden_libraries[domain] PASSED [ 66%]
+tests/architecture/test_layer_boundaries.py::test_a_layer_does_not_import_forbidden_libraries[persistence] PASSED [ 77%]
+tests/architecture/test_layer_boundaries.py::test_a_layer_does_not_import_forbidden_libraries[services] PASSED [ 88%]
+tests/architecture/test_layer_boundaries.py::test_the_domain_does_not_depend_on_anything_in_the_package PASSED [100%]
+
+=============================== warnings summary ===============================
+venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/pals/RadVol3D/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+========================= 9 passed, 1 warning in 0.20s =========================
+
+===== REPETICION 2 =====
+/home/pals/RadVol3D/venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:300: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the "fixture" caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/pals/RadVol3D/venv/bin/python
+rootdir: /home/pals/RadVol3D
+configfile: pyproject.toml
+plugins: asyncio-1.4.1, cov-7.1.0, anyio-4.15.1
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 9 items
+
+tests/architecture/test_layer_boundaries.py::test_a_layer_only_imports_the_allowed_layers[api] PASSED [ 11%]
+tests/architecture/test_layer_boundaries.py::test_a_layer_only_imports_the_allowed_layers[domain] PASSED [ 22%]
+tests/architecture/test_layer_boundaries.py::test_a_layer_only_imports_the_allowed_layers[persistence] PASSED [ 33%]
+tests/architecture/test_layer_boundaries.py::test_a_layer_only_imports_the_allowed_layers[services] PASSED [ 44%]
+tests/architecture/test_layer_boundaries.py::test_a_layer_does_not_import_forbidden_libraries[api] PASSED [ 55%]
+tests/architecture/test_layer_boundaries.py::test_a_layer_does_not_import_forbidden_libraries[domain] PASSED [ 66%]
+tests/architecture/test_layer_boundaries.py::test_a_layer_does_not_import_forbidden_libraries[persistence] PASSED [ 77%]
+tests/architecture/test_layer_boundaries.py::test_a_layer_does_not_import_forbidden_libraries[services] PASSED [ 88%]
+tests/architecture/test_layer_boundaries.py::test_the_domain_does_not_depend_on_anything_in_the_package PASSED [100%]
+
+=============================== warnings summary ===============================
+venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/pals/RadVol3D/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+========================= 9 passed, 1 warning in 0.18s =========================
+
+===== REPETICION 3 =====
+/home/pals/RadVol3D/venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:300: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the "fixture" caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/pals/RadVol3D/venv/bin/python
+rootdir: /home/pals/RadVol3D
+configfile: pyproject.toml
+plugins: asyncio-1.4.1, cov-7.1.0, anyio-4.15.1
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 9 items
+
+tests/architecture/test_layer_boundaries.py::test_a_layer_only_imports_the_allowed_layers[api] PASSED [ 11%]
+tests/architecture/test_layer_boundaries.py::test_a_layer_only_imports_the_allowed_layers[domain] PASSED [ 22%]
+tests/architecture/test_layer_boundaries.py::test_a_layer_only_imports_the_allowed_layers[persistence] PASSED [ 33%]
+tests/architecture/test_layer_boundaries.py::test_a_layer_only_imports_the_allowed_layers[services] PASSED [ 44%]
+tests/architecture/test_layer_boundaries.py::test_a_layer_does_not_import_forbidden_libraries[api] PASSED [ 55%]
+tests/architecture/test_layer_boundaries.py::test_a_layer_does_not_import_forbidden_libraries[domain] PASSED [ 66%]
+tests/architecture/test_layer_boundaries.py::test_a_layer_does_not_import_forbidden_libraries[persistence] PASSED [ 77%]
+tests/architecture/test_layer_boundaries.py::test_a_layer_does_not_import_forbidden_libraries[services] PASSED [ 88%]
+tests/architecture/test_layer_boundaries.py::test_the_domain_does_not_depend_on_anything_in_the_package PASSED [100%]
+
+=============================== warnings summary ===============================
+venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/pals/RadVol3D/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+========================= 9 passed, 1 warning in 0.22s =========================
+
+Pruebas por repeticion: 9
+RESULTADO: DETERMINISTA. Las 3 repeticiones dieron resultados identicos.
