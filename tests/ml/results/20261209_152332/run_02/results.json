@@ -1,0 +1,122 @@
+{
+  "suite": "ml",
+  "repetition": 2,
+  "exit_code": 1,
+  "run_status": "failed",
+  "wall_time_sec": 216.39059150000048,
+  "collected_records": 9,
+  "executed": 8,
+  "counts": {
+    "passed": 7,
+    "failed": 1,
+    "error": 0,
+    "skipped": 1
+  },
+  "cases": [
+    {
+      "module": "tests.ml.test_current_reconstruction_models",
+      "name": "test_luna16_v2_matches_the_prior_prediction_and_records_paired_metrics",
+      "status": "passed",
+      "duration_sec": 14.49,
+      "reason": "",
+      "properties": {
+        "max_abs_difference": "0.0",
+        "mae_one_case": "0.046205645054706396",
+        "mse_one_case": "0.008732671635351054",
+        "psnr_db_one_case": "20.588528698124648",
+        "ssim_3d_one_case": "0.6790634620332855",
+        "volume_sha256": "30050b2e46c95c0f95efeea598d4df030055a1c2bddeb123aa119b36c094adb8"
+      }
+    },
+    {
+      "module": "tests.ml.test_current_reconstruction_models",
+      "name": "test_x2ct_clean_weight_reloads_produce_the_same_standard_package",
+      "status": "passed",
+      "duration_sec": 8.57,
+      "reason": "",
+      "properties": {
+        "weights_sha256": "9d9241a5062f511956bcc9c36cae255506b8c40bf221739441a15630d533ed47",
+        "max_hu_difference_after_reload": "0",
+        "volume_sha256": "930530029c8f893f7f3fdd29815bdd12506b110c3125f96f50e75c4dbe773c0e"
+      }
+    },
+    {
+      "module": "tests.ml.test_en1_regression",
+      "name": "test_en1_on_the_phantom_matches_the_reference",
+      "status": "passed",
+      "duration_sec": 3.739,
+      "reason": "",
+      "properties": {
+        "volume_sha256": "de01c90ca1ec2f63fe65107af28cdeb3bc426498ced5622c33662b4910174266",
+        "max_abs_difference": "3.159046173095703e-06"
+      }
+    },
+    {
+      "module": "tests.ml.test_en2_regression",
+      "name": "test_en2_matches_the_reference_and_the_strategy_aligns_the_summary[en2_gaussian]",
+      "status": "passed",
+      "duration_sec": 73.714,
+      "reason": "",
+      "properties": {
+        "mask_sha256": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+        "probability_sha256": "ecbef55968bfaef03bb52ce500cb94033a84b4ebacae0ec22e11873fac6daeb1",
+        "max_abs_difference": "1.0822986951097846e-10"
+      }
+    },
+    {
+      "module": "tests.ml.test_en2_regression",
+      "name": "test_en2_matches_the_reference_and_the_strategy_aligns_the_summary[en2_from_en1]",
+      "status": "failed",
+      "duration_sec": 74.136,
+      "reason": "AssertionError: assert {'study_id': ... '1.0.0', ...} == {'study_id': ... '1.0.0', ...}\n  \n  Omitting 12 identical items, use -vv to show\n  Differing items:\n[+5 more lines; full report in element text]",
+      "properties": {
+        "mask_sha256": "b748b730603e68f532bb8303740922f3672d0cfcba389f3a1fa7fc62d3ce5f69",
+        "probability_sha256": "c772e9cbf5aec10f1941f4241a1a2b7d5393180faa1ca48fd73adc7d0caeec62",
+        "max_abs_difference": "4.5299530029296875e-06"
+      }
+    },
+    {
+      "module": "tests.ml.test_example_study",
+      "name": "test_an_example_study_produces_volume_mask_summary_and_meshes",
+      "status": "skipped",
+      "duration_sec": 0.001,
+      "reason": "Falta .env.test: copia .env.test.example y apunta a un Supabase de prueba",
+      "properties": {}
+    },
+    {
+      "module": "tests.ml.test_lung_organ_mesh",
+      "name": "test_the_lung_mesh_of_a_real_study_is_lung_and_not_body[lung_001]",
+      "status": "passed",
+      "duration_sec": 8.509,
+      "reason": "",
+      "properties": {}
+    },
+    {
+      "module": "tests.ml.test_lung_organ_mesh",
+      "name": "test_the_lung_mesh_of_a_real_study_is_lung_and_not_body[lung_003]",
+      "status": "passed",
+      "duration_sec": 11.127,
+      "reason": "",
+      "properties": {}
+    },
+    {
+      "module": "tests.ml.test_lung_organ_mesh",
+      "name": "test_the_lung_mesh_of_a_real_study_is_lung_and_not_body[lung_004]",
+      "status": "passed",
+      "duration_sec": 12.908,
+      "reason": "",
+      "properties": {}
+    }
+  ],
+  "command": [
+    "python",
+    "-m",
+    "pytest",
+    "tests/ml",
+    "-m",
+    "ml",
+    "-v",
+    "-ra",
+    "--junitxml=results.xml"
+  ]
+}

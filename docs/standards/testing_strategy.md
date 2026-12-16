@@ -6,12 +6,20 @@ en JavaScript.
 | Carpeta | Que pregunta responde | Marca | Necesita |
 |---|---|---|---|
 | `unit/` | esta pieza, sola, hace lo suyo? | `unit` | nada externo |
-| `integration/` | dos capas reales se entienden? | `integration` | Supabase de prueba |
+| `integration/` | dos capas reales se entienden? | `integration` | local o Supabase de prueba, según escenario |
 | `e2e/` | el sistema completo funciona por HTTP? | `e2e` | servicio levantado |
 | `concurrency/` | aguanta varias peticiones a la vez? | `concurrency` | Supabase de prueba |
 | `architecture/` | alguien se salto una capa? | `architecture` | nada |
 | `ml/` | los modelos reales dan la misma salida que los originales? | `ml` | torch y pesos |
 | `unit/web/` | la logica del visor (colores, filas, estados) hace lo suyo? | - (`node --test`) | Node 22 o mas nuevo, sin npm |
+
+Las entregas de ML e integración incluyen escenarios, datos técnicos, scripts y
+evidencia en [tests/ml/README.md](../../tests/ml/README.md) y
+[tests/integration/README.md](../../tests/integration/README.md). Los casos omitidos
+por falta de configuración o artefactos se identifican como pendientes, no aprobados.
+El ejecutor `scripts/run_test_evidence.py` produce logs, JUnit, JSON, CSV y tablas de
+la sección 5 a partir de las ejecuciones reales; con dos repeticiones compara estados
+y propiedades numéricas, sin exigir tiempos idénticos.
 
 ## Las pruebas de caja negra
 

@@ -7,6 +7,8 @@
 | `standards/` | estilo de codigo, convenciones de git y estrategia de pruebas |
 | `models/` | de donde sale cada modelo y que metricas tiene |
 | `decisions/` | una decision de arquitectura por archivo, con su motivo |
+| `testing/` | resultados de ML e integración y trazabilidad de las ejecuciones |
+| `delivery/` | preparación de código y datasets para la entrega en Notion |
 
 ## Por donde empezar
 
