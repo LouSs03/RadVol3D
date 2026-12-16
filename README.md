@@ -31,3 +31,12 @@ uvicorn radvol3d.main:app
 
 Las pruebas remotas utilizan un proyecto exclusivo configurado en `.env.test`.
 Los resultados omitidos por falta de este entorno se declaran como pendientes.
+
+## Licencia
+
+Este proyecto usa un doble licenciamiento:
+
+- **Código:** [MIT](LICENSE).
+- **Datos:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE-DATA).
+
+© 2026 Lourdes Bautista Reyes, Piero Alejandro Leyva, Oscar Morán Zapata, Bray Vargas Pérez.
