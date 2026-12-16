@@ -42,6 +42,11 @@ def created(study_code: str) -> Study:
 
 @pytest.mark.unit
 def test_a_study_code_chosen_by_the_user_is_accepted(client, service) -> None:
+    """Escenario: el usuario crea un estudio con un código propio en lugar del
+    sugerido.
+    Resultado esperado: responde 201 con ese código y el servicio se llama con el
+    código elegido, el órgano y sin datos de paciente.
+    """
     service.create_study.return_value = created(CUSTOM_CODE)
 
     response = client.post("/studies", json={"study_code": CUSTOM_CODE, "organ": "lung"})
@@ -58,6 +63,11 @@ def test_a_study_code_chosen_by_the_user_is_accepted(client, service) -> None:
 def test_a_study_code_with_spaces_or_other_characters_is_rejected_with_422(
     client, service, code: str
 ) -> None:
+    """Escenario: el usuario crea un estudio con un código inválido (espacios, punto,
+    barra, caracteres no permitidos o demasiado largo).
+    Resultado esperado: responde 422 señalando el campo study_code y no se llama al
+    servicio.
+    """
     response = client.post("/studies", json={"study_code": code, "organ": "lung"})
 
     assert response.status_code == 422
@@ -67,6 +77,9 @@ def test_a_study_code_with_spaces_or_other_characters_is_rejected_with_422(
 
 @pytest.mark.unit
 def test_an_eight_digit_national_id_is_accepted() -> None:
+    """Escenario: se indica un DNI de ocho dígitos en los datos del paciente.
+    Resultado esperado: el esquema lo acepta y lo conserva.
+    """
     assert PatientInput(national_id=NATIONAL_ID).national_id == NATIONAL_ID
 
 
@@ -80,6 +93,10 @@ def test_an_eight_digit_national_id_is_accepted() -> None:
     ],
 )
 def test_a_national_id_that_is_not_eight_digits_is_rejected(national_id: str) -> None:
+    """Escenario: se indica un DNI que no son ocho dígitos (con letra, siete o nueve
+    dígitos).
+    Resultado esperado: lanza error de validación.
+    """
     with pytest.raises(ValidationError):
         PatientInput(national_id=national_id)
 
@@ -87,11 +104,18 @@ def test_a_national_id_that_is_not_eight_digits_is_rejected(national_id: str) ->
 @pytest.mark.unit
 @pytest.mark.parametrize("national_id", [None, "", "   "])
 def test_an_empty_national_id_is_accepted_as_absent(national_id: str | None) -> None:
+    """Escenario: el DNI llega vacío, nulo o solo con espacios.
+    Resultado esperado: se interpreta como ausente (queda en None), no como error.
+    """
     assert PatientInput(national_id=national_id).national_id is None
 
 
 @pytest.mark.unit
 def test_a_form_with_the_three_patient_fields_blank_creates_the_study(client, service) -> None:
+    """Escenario: se crea un estudio con los tres campos del paciente en blanco.
+    Resultado esperado: responde 201 y el servicio recibe los datos del paciente como
+    ausentes (None en nombre, apellido y DNI).
+    """
     service.create_study.return_value = created(CUSTOM_CODE)
 
     response = client.post(
@@ -111,6 +135,11 @@ def test_a_form_with_the_three_patient_fields_blank_creates_the_study(client, se
 
 @pytest.mark.unit
 def test_the_response_of_creating_a_study_has_no_patient_data(client, service) -> None:
+    """Escenario: se crea un estudio enviando nombre, apellido y DNI del paciente.
+    Resultado esperado: responde 201 sin incluir ningún dato personal en el cuerpo ni
+    en el texto de la respuesta, aunque el servicio sí recibe esos datos para
+    guardarlos del lado del servidor.
+    """
     service.create_study.return_value = created(CUSTOM_CODE)
 
     response = client.post(
@@ -144,6 +173,10 @@ def test_the_response_of_creating_a_study_has_no_patient_data(client, service) -
 def test_an_invalid_national_id_is_not_echoed_in_the_error(
     client, service, caplog, national_id: str
 ) -> None:
+    """Escenario: se crea un estudio con un DNI inválido en los datos del paciente.
+    Resultado esperado: responde 422 señalando el campo del DNI, sin repetir el valor
+    inválido ni en la respuesta ni en los logs, y sin llamar al servicio.
+    """
     with caplog.at_level("DEBUG"):
         response = client.post(
             "/studies",
@@ -163,6 +196,10 @@ def test_an_invalid_national_id_is_not_echoed_in_the_error(
 
 @pytest.mark.unit
 def test_the_validation_error_text_does_not_carry_the_national_id() -> None:
+    """Escenario: la validación de los datos del paciente falla por un DNI inválido.
+    Resultado esperado: el texto y la representación del error de validación no
+    contienen el DNI, para que no se filtre si llega a un log o una traza.
+    """
     # Si un ValidationError llegara a un registro o una traza, no lleva el valor.
     with pytest.raises(ValidationError) as error:
         PatientInput(first_name=FIRST_NAME, national_id="8765432Z")

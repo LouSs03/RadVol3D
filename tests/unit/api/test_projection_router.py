@@ -33,6 +33,11 @@ def service(client):
 
 @pytest.mark.unit
 def test_four_files_are_stored_and_the_angles_confirmed(client, service) -> None:
+    """Escenario: se suben las cuatro proyecciones (0, 45, 90 y 135 grados) de un
+    estudio.
+    Resultado esperado: responde 201 confirmando los cuatro ángulos y el servicio
+    recibe los cuatro archivos con su ángulo y contenido correctos.
+    """
     response = client.post(f"/studies/{CODE}/projections", files=four_files())
 
     assert response.status_code == 201
@@ -46,6 +51,11 @@ def test_four_files_are_stored_and_the_angles_confirmed(client, service) -> None
 
 @pytest.mark.unit
 def test_the_angle_comes_from_the_field_not_from_the_file_name(client, service) -> None:
+    """Escenario: se sube una proyección cuyo nombre de archivo sugiere un ángulo
+    distinto al del campo del formulario.
+    Resultado esperado: el ángulo se toma del campo (0), no del nombre del archivo, que
+    se conserva solo como nombre original.
+    """
     files = four_files()
     files["angle_000"] = ("angulo_135.npy", valid_npy(0), "application/octet-stream")
 
@@ -58,6 +68,9 @@ def test_the_angle_comes_from_the_field_not_from_the_file_name(client, service) 
 
 @pytest.mark.unit
 def test_a_missing_field_is_a_validation_error(client, service) -> None:
+    """Escenario: se suben las proyecciones faltando una de las cuatro (90 grados).
+    Resultado esperado: responde 422 y no se llama al servicio de guardado.
+    """
     files = four_files()
     del files["angle_090"]
 
@@ -69,6 +82,10 @@ def test_a_missing_field_is_a_validation_error(client, service) -> None:
 
 @pytest.mark.unit
 def test_a_file_over_the_limit_is_rejected_naming_angle_and_limit(client, service) -> None:
+    """Escenario: una de las proyecciones supera el tamaño máximo permitido.
+    Resultado esperado: responde 413 nombrando el ángulo afectado (45) y el límite
+    (1 MiB), y no se llama al servicio de guardado.
+    """
     too_big = b"\x00" * (config.MAX_PROJECTION_BYTES + 1)
 
     response = client.post(
@@ -98,6 +115,10 @@ class CountingUpload:
 @pytest.mark.unit
 @pytest.mark.asyncio
 async def test_the_router_reads_at_most_one_byte_over_the_limit() -> None:
+    """Escenario: se sube un archivo mucho más grande que el límite permitido.
+    Resultado esperado: el router lee a lo sumo un byte por encima del límite (para
+    detectar el exceso sin cargar todo el archivo) y lanza un 413.
+    """
     upload = CountingUpload(size=10 * config.MAX_PROJECTION_BYTES)
 
     with pytest.raises(HTTPException) as raised:
@@ -110,6 +131,9 @@ async def test_the_router_reads_at_most_one_byte_over_the_limit() -> None:
 @pytest.mark.unit
 @pytest.mark.asyncio
 async def test_a_file_within_the_limit_is_read_whole() -> None:
+    """Escenario: se sube un archivo dentro del límite de tamaño.
+    Resultado esperado: el router lo lee completo y devuelve todo su contenido.
+    """
     upload = CountingUpload(size=100)
 
     content = await projection_router.read_limited(upload, angle=0)  # type: ignore[arg-type]

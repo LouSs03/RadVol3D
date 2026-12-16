@@ -23,6 +23,11 @@ def service(client):
 
 @pytest.mark.unit
 def test_the_result_has_the_voxel_the_warnings_and_the_file_urls(client, service) -> None:
+    """Escenario: se consulta el resultado de un estudio reconstruido con X2CT.
+    Resultado esperado: responde 200 con el tamaño de vóxel, las advertencias, el
+    tamaño de entrada y las URLs de los archivos (volumen, superficie, NIfTI e imagen
+    de entrada), sin incluir lesiones.
+    """
     service.radiograph_view.return_value = X2CT_VIEW
 
     response = client.get(f"/studies/{CODE}/radiograph-result")
@@ -43,6 +48,11 @@ def test_the_result_has_the_voxel_the_warnings_and_the_file_urls(client, service
 
 @pytest.mark.unit
 def test_without_pixel_size_the_result_says_measurements_are_relative(client, service) -> None:
+    """Escenario: el DICOM no traía el tamaño de píxel, por lo que las medidas son
+    relativas.
+    Resultado esperado: el resultado marca relative_measurements=True y el vóxel refleja
+    esa proporción (el eje de profundidad es mayor).
+    """
     service.radiograph_view.return_value = {
         **X2CT_VIEW,
         "voxel_mm": [13.4453, 13.4453, 15.6797],
@@ -57,6 +67,11 @@ def test_without_pixel_size_the_result_says_measurements_are_relative(client, se
 
 @pytest.mark.unit
 def test_a_study_reconstructed_with_axon_has_no_x2ct_files(client, service) -> None:
+    """Escenario: se consulta el resultado de un estudio reconstruido con AXON (no con
+    X2CT).
+    Resultado esperado: no expone los archivos propios de X2CT (NIfTI ni imagen de
+    entrada), pero sí la URL del volumen.
+    """
     service.radiograph_view.return_value = {
         "model_name": "reconstruction_axon_coarsediff",
         "voxel_mm": [2.5, 2.5, 2.5],
@@ -73,6 +88,10 @@ def test_a_study_reconstructed_with_axon_has_no_x2ct_files(client, service) -> N
 
 @pytest.mark.unit
 def test_a_study_that_is_not_ready_or_not_a_radiograph_is_a_conflict(client, service) -> None:
+    """Escenario: se consulta el resultado de radiografía de un estudio que no terminó o
+    que no es de ese modo.
+    Resultado esperado: responde 409 (conflicto).
+    """
     service.radiograph_view.side_effect = InvalidStudyStateError("no termino")
 
     assert client.get(f"/studies/{CODE}/radiograph-result").status_code == 409
@@ -80,6 +99,9 @@ def test_a_study_that_is_not_ready_or_not_a_radiograph_is_a_conflict(client, ser
 
 @pytest.mark.unit
 def test_an_unknown_study_is_not_found(client, service) -> None:
+    """Escenario: se consulta el resultado de radiografía de un estudio que no existe.
+    Resultado esperado: responde 404 (no encontrado).
+    """
     service.radiograph_view.side_effect = StudyNotFoundError("no existe")
 
     assert client.get(f"/studies/{CODE}/radiograph-result").status_code == 404
@@ -95,6 +117,11 @@ def test_an_unknown_study_is_not_found(client, service) -> None:
     ],
 )
 def test_each_x2ct_file_is_served_with_its_type(client, service, name, media_type) -> None:
+    """Escenario: se descarga cada archivo de salida de X2CT (NIfTI, imagen de entrada,
+    metadatos).
+    Resultado esperado: responde 200 con el tipo de contenido correcto para cada
+    archivo y su contenido, pidiéndolo al servicio por su nombre.
+    """
     service.read_radiograph_output.return_value = b"contenido"
 
     response = client.get(f"/studies/{CODE}/radiograph-result/{name}")
@@ -107,6 +134,9 @@ def test_each_x2ct_file_is_served_with_its_type(client, service, name, media_typ
 
 @pytest.mark.unit
 def test_other_files_cannot_be_requested(client, service) -> None:
+    """Escenario: se pide un archivo de salida que no está en la lista permitida.
+    Resultado esperado: responde 422 y no se consulta el archivo al servicio.
+    """
     response = client.get(f"/studies/{CODE}/radiograph-result/visor.json")
 
     assert response.status_code == 422
@@ -118,6 +148,10 @@ def test_other_files_cannot_be_requested(client, service) -> None:
 
 @pytest.mark.unit
 def test_the_validation_comes_with_the_urls_of_its_images(client, service) -> None:
+    """Escenario: se consulta la validación frontal de un estudio de radiografía.
+    Resultado esperado: responde 200 con las métricas de validación (p. ej. NCC) y las
+    URLs de sus imágenes (proyección simulada, superposición y JSON).
+    """
     service.radiograph_validation.return_value = {"ncc": 0.788, "pulmones": {"disponible": True}}
 
     response = client.get(f"/studies/{CODE}/radiograph-validation")
@@ -133,6 +167,10 @@ def test_the_validation_comes_with_the_urls_of_its_images(client, service) -> No
 
 @pytest.mark.unit
 def test_a_study_without_validation_is_a_conflict(client, service) -> None:
+    """Escenario: se consulta la validación de un estudio que no se reconstruyó con
+    X2CT.
+    Resultado esperado: responde 409 (conflicto).
+    """
     service.radiograph_validation.side_effect = InvalidStudyStateError("no se reconstruyo con X2CT")
 
     assert client.get(f"/studies/{CODE}/radiograph-validation").status_code == 409
@@ -148,6 +186,11 @@ def test_a_study_without_validation_is_a_conflict(client, service) -> None:
     ],
 )
 def test_the_validation_files_are_served(client, service, name, inline) -> None:
+    """Escenario: se descarga cada archivo de la validación frontal (las imágenes y el
+    JSON).
+    Resultado esperado: las imágenes se sirven en línea (sin cabecera de descarga) y el
+    JSON como adjunto.
+    """
     service.read_radiograph_output.return_value = b"contenido"
 
     response = client.get(f"/studies/{CODE}/radiograph-result/{name}")

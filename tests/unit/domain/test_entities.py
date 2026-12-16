@@ -25,6 +25,10 @@ NATIONAL_ID = "12345678"
 
 @pytest.mark.unit
 def test_study_and_stage_still_build_without_the_new_fields() -> None:
+    """Escenario: se crean un estudio y una etapa sin indicar los campos nuevos
+    (paciente, modelo, tamaño de grilla).
+    Resultado esperado: esos campos quedan en None, manteniendo la compatibilidad.
+    """
     study = Study(study_code="it_a", organ=OrganName.LUNG, status=StudyStatus.PENDING)
     stage = ProcessingStage(stage_number=StageNumber.PREPROCESSING, status=StageStatus.WAITING)
 
@@ -36,6 +40,11 @@ def test_study_and_stage_still_build_without_the_new_fields() -> None:
 
 @pytest.mark.unit
 def test_patient_representation_hides_personal_data() -> None:
+    """Escenario: se obtiene la representación de texto de un paciente con nombre,
+    apellido y DNI.
+    Resultado esperado: muestra el código del paciente pero nunca sus datos
+    personales, protegiendo la privacidad.
+    """
     patient = Patient(
         patient_code="PAC000001",
         first_name=FIRST_NAME,
@@ -52,6 +61,9 @@ def test_patient_representation_hides_personal_data() -> None:
 
 @pytest.mark.unit
 def test_patient_details_representation_hides_personal_data() -> None:
+    """Escenario: se obtiene la representación de texto de unos datos de paciente.
+    Resultado esperado: no expone el nombre, el apellido ni el DNI.
+    """
     details = PatientDetails(first_name=FIRST_NAME, last_name=LAST_NAME, national_id=NATIONAL_ID)
 
     shown = f"{details!r} {details!s}"
@@ -62,6 +74,9 @@ def test_patient_details_representation_hides_personal_data() -> None:
 
 @pytest.mark.unit
 def test_patient_details_fields_are_all_optional() -> None:
+    """Escenario: se crean unos datos de paciente sin indicar ningún campo.
+    Resultado esperado: nombre, apellido y DNI quedan en None (todos opcionales).
+    """
     details = PatientDetails()
 
     assert details.first_name is None
@@ -71,6 +86,9 @@ def test_patient_details_fields_are_all_optional() -> None:
 
 @pytest.mark.unit
 def test_study_keeps_patient_model_and_grid_size() -> None:
+    """Escenario: se crea un estudio indicando paciente, modelo y tamaño de grilla.
+    Resultado esperado: el estudio conserva esos tres valores tal como se pasaron.
+    """
     patient = Patient(patient_code="PAC000000")
     model = Model(model_name="reconstruction_en1", version="1.0.0", trained_on=date(2026, 1, 2))
 
@@ -90,6 +108,10 @@ def test_study_keeps_patient_model_and_grid_size() -> None:
 
 @pytest.mark.unit
 def test_stage_keeps_the_model_that_ran_it() -> None:
+    """Escenario: se crea una etapa de procesamiento indicando el modelo que la
+    ejecutó.
+    Resultado esperado: la etapa conserva la referencia a ese modelo.
+    """
     model = Model(model_name="segmentation_lung", version="1.0.0")
 
     stage = ProcessingStage(
@@ -101,6 +123,9 @@ def test_stage_keeps_the_model_that_ran_it() -> None:
 
 @pytest.mark.unit
 def test_stored_result_built_with_only_the_code_is_empty() -> None:
+    """Escenario: se crea un resultado almacenado indicando solo el código del estudio.
+    Resultado esperado: no tiene lesiones ni rutas de archivos (todo vacío o None).
+    """
     result = StoredResult("it_x")
 
     assert result.study_code == "it_x"
@@ -114,6 +139,9 @@ def test_stored_result_built_with_only_the_code_is_empty() -> None:
 
 @pytest.mark.unit
 def test_stored_results_do_not_share_the_lesion_list() -> None:
+    """Escenario: se crean dos resultados distintos y se agrega una lesión a uno.
+    Resultado esperado: el otro resultado sigue sin lesiones (no comparten la lista).
+    """
     first = StoredResult("it_a")
     second = StoredResult("it_b")
 
@@ -124,6 +152,9 @@ def test_stored_results_do_not_share_the_lesion_list() -> None:
 
 @pytest.mark.unit
 def test_segmentation_result_still_builds_without_a_summary() -> None:
+    """Escenario: se crea un resultado de segmentación sin pasar el resumen.
+    Resultado esperado: el resumen queda como un diccionario vacío.
+    """
     result = SegmentationResult(mask="mascara", probability="probabilidad", global_confidence=0.9)
 
     assert result.summary == {}
@@ -131,6 +162,9 @@ def test_segmentation_result_still_builds_without_a_summary() -> None:
 
 @pytest.mark.unit
 def test_segmentation_result_keeps_the_summary_it_receives() -> None:
+    """Escenario: se crea un resultado de segmentación pasándole un resumen.
+    Resultado esperado: el resultado conserva ese resumen tal cual.
+    """
     summary = {"study_code": "it_a", "regions": []}
 
     result = SegmentationResult(
@@ -142,6 +176,10 @@ def test_segmentation_result_keeps_the_summary_it_receives() -> None:
 
 @pytest.mark.unit
 def test_segmentation_results_do_not_share_the_summary() -> None:
+    """Escenario: se crean dos resultados de segmentación sin resumen.
+    Resultado esperado: cada uno tiene su propio diccionario de resumen (no comparten
+    la misma instancia).
+    """
     first = SegmentationResult(mask=None, probability=None, global_confidence=0.0)
     second = SegmentationResult(mask=None, probability=None, global_confidence=0.0)
 
@@ -150,6 +188,10 @@ def test_segmentation_results_do_not_share_the_summary() -> None:
 
 @pytest.mark.unit
 def test_a_lesion_has_no_organ_until_the_persistence_fills_it() -> None:
+    """Escenario: se crea una lesión con y sin órgano asignado.
+    Resultado esperado: sin órgano queda en None, y con órgano conserva el valor; el
+    órgano lo completa la capa de persistencia.
+    """
     from radvol3d.domain.entities import Lesion
 
     lesion = Lesion(location="centro", volume_mm3=10.0, confidence=0.5)
@@ -163,6 +205,9 @@ def test_a_lesion_has_no_organ_until_the_persistence_fills_it() -> None:
 
 @pytest.mark.unit
 def test_an_empty_result_has_no_volume_path() -> None:
+    """Escenario: se consulta la ruta del volumen de un resultado vacío.
+    Resultado esperado: es None, porque todavía no hay volumen almacenado.
+    """
     assert StoredResult("it_a").volume_path is None
 
 
@@ -182,6 +227,9 @@ def history_entry(**overrides) -> StudyHistoryEntry:
 
 @pytest.mark.unit
 def test_history_entry_representation_hides_the_national_id() -> None:
+    """Escenario: se obtiene la representación de texto de una entrada del historial.
+    Resultado esperado: muestra el código del estudio pero oculta el DNI del paciente.
+    """
     entry = history_entry()
 
     shown = f"{entry!r} {entry!s}"
@@ -192,6 +240,10 @@ def test_history_entry_representation_hides_the_national_id() -> None:
 
 @pytest.mark.unit
 def test_history_entry_and_page_are_frozen() -> None:
+    """Escenario: se intenta modificar una entrada y una página del historial después
+    de creadas.
+    Resultado esperado: ambas son inmutables (frozen) y lanzan `FrozenInstanceError`.
+    """
     entry = history_entry()
     page = StudyHistoryPage(entries=[entry], offset=0, limit=50, has_more=False)
 
@@ -203,6 +255,11 @@ def test_history_entry_and_page_are_frozen() -> None:
 
 @pytest.mark.unit
 def test_history_page_keeps_its_entries_and_position() -> None:
+    """Escenario: se crea una página de historial con una entrada y datos de
+    paginación (offset, limit, has_more).
+    Resultado esperado: la página conserva sus entradas y su posición tal como se
+    indicaron.
+    """
     entry = history_entry(national_id=None)
 
     page = StudyHistoryPage(entries=[entry], offset=50, limit=25, has_more=True)

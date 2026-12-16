@@ -52,6 +52,11 @@ def assert_no_personal_data(text: str) -> None:
 
 @pytest.mark.unit
 def test_creating_a_study_answers_201_with_its_location(client, service) -> None:
+    """Escenario: se crea un estudio enviando los datos del paciente.
+    Resultado esperado: responde 201 con la cabecera Location al estado del estudio y
+    un cuerpo con sus datos públicos (sin datos personales), y el servicio recibe el
+    paciente.
+    """
     service.create_study.return_value = study()
 
     response = client.post(
@@ -87,6 +92,9 @@ def test_creating_a_study_answers_201_with_its_location(client, service) -> None
 
 @pytest.mark.unit
 def test_creating_a_study_without_patient_passes_none(client, service) -> None:
+    """Escenario: se crea un estudio sin enviar datos de paciente.
+    Resultado esperado: el servicio se llama con el paciente en None.
+    """
     service.create_study.return_value = study()
 
     client.post("/studies", json={"study_code": CODE, "organ": "lung"})
@@ -96,6 +104,10 @@ def test_creating_a_study_without_patient_passes_none(client, service) -> None:
 
 @pytest.mark.unit
 def test_the_status_has_the_four_stages_in_order_and_no_personal_data(client, service) -> None:
+    """Escenario: se consulta el estado de un estudio en procesamiento.
+    Resultado esperado: responde 200 con las cuatro etapas en orden, su estado y
+    tiempos, y sin exponer datos personales del paciente.
+    """
     service.get_study.return_value = study(StudyStatus.PROCESSING)
 
     response = client.get(f"/studies/{CODE}/status")
@@ -126,6 +138,10 @@ def test_the_status_has_the_four_stages_in_order_and_no_personal_data(client, se
 def test_processing_answers_202_and_runs_the_pipeline_once_in_the_background(
     client, service
 ) -> None:
+    """Escenario: se manda a procesar un estudio listo.
+    Resultado esperado: responde 202 con la URL de estado, reserva el estudio y lanza
+    el procesamiento una sola vez en segundo plano.
+    """
     service.start_processing.return_value = study(StudyStatus.PROCESSING)
 
     response = client.post(f"/studies/{CODE}/process")
@@ -142,6 +158,10 @@ def test_processing_answers_202_and_runs_the_pipeline_once_in_the_background(
 
 @pytest.mark.unit
 def test_a_rejected_claim_does_not_launch_the_pipeline(client, service) -> None:
+    """Escenario: se manda a procesar un estudio que ya está en procesamiento (la
+    reserva se rechaza).
+    Resultado esperado: responde 409 y no se lanza el procesamiento.
+    """
     service.start_processing.side_effect = InvalidStudyStateError(
         f"El estudio '{CODE}' esta en processing: solo se procesa un estudio en pending."
     )
@@ -157,6 +177,10 @@ def test_a_rejected_claim_does_not_launch_the_pipeline(client, service) -> None:
 def test_processing_passes_the_requested_reconstruction_to_the_job(
     client, service, reconstruction
 ) -> None:
+    """Escenario: se manda a procesar indicando el modelo de reconstrucción a usar.
+    Resultado esperado: responde 202 y ese modelo se pasa tanto a la reserva como al
+    trabajo de procesamiento.
+    """
     response = client.post(f"/studies/{CODE}/process", params={"reconstruction": reconstruction})
 
     assert response.status_code == 202
@@ -166,6 +190,9 @@ def test_processing_passes_the_requested_reconstruction_to_the_job(
 
 @pytest.mark.unit
 def test_unknown_reconstruction_is_rejected_before_claiming(client, service) -> None:
+    """Escenario: se manda a procesar con un modelo de reconstrucción desconocido.
+    Resultado esperado: responde 422 antes de reservar o lanzar nada.
+    """
     response = client.post(f"/studies/{CODE}/process", params={"reconstruction": "unknown"})
 
     assert response.status_code == 422
@@ -175,6 +202,10 @@ def test_unknown_reconstruction_is_rejected_before_claiming(client, service) -> 
 
 @pytest.mark.unit
 def test_unavailable_v2_does_not_launch_a_fallback_job(client, service) -> None:
+    """Escenario: se pide la reconstrucción v2 (LUNA16) pero el modelo no está
+    disponible.
+    Resultado esperado: responde 503 y no se lanza un procesamiento alternativo.
+    """
     service.start_processing.side_effect = ModelNotAvailableError("LUNA16 no está disponible.")
     response = client.post(f"/studies/{CODE}/process", params={"reconstruction": "en1_luna16"})
 
@@ -184,6 +215,10 @@ def test_unavailable_v2_does_not_launch_a_fallback_job(client, service) -> None:
 
 @pytest.mark.unit
 def test_status_reports_the_reconstruction_model_from_stage_two(client, service) -> None:
+    """Escenario: se consulta el estado de un estudio completado cuya etapa de
+    reconstrucción usó un modelo concreto.
+    Resultado esperado: el estado informa el nombre de ese modelo de reconstrucción.
+    """
     service.get_study.return_value = study(
         StudyStatus.COMPLETED,
         stages=[
@@ -207,6 +242,10 @@ def test_status_reports_the_reconstruction_model_from_stage_two(client, service)
 
 @pytest.mark.unit
 def test_deleting_a_study_answers_204_without_body(client, service) -> None:
+    """Escenario: se borra un estudio.
+    Resultado esperado: responde 204 sin cuerpo y el servicio recibe la orden de
+    borrado con el código.
+    """
     response = client.delete(f"/studies/{CODE}")
 
     assert response.status_code == 204
@@ -216,6 +255,9 @@ def test_deleting_a_study_answers_204_without_body(client, service) -> None:
 
 @pytest.mark.unit
 def test_deleting_a_study_in_processing_is_a_conflict(client, service) -> None:
+    """Escenario: se intenta borrar un estudio que se está procesando.
+    Resultado esperado: responde 409 (conflicto) con el mensaje correspondiente.
+    """
     from radvol3d.domain.exceptions import StudyInProgressError
 
     message = f"El estudio '{CODE}' se esta procesando y no se puede borrar."
@@ -229,6 +271,9 @@ def test_deleting_a_study_in_processing_is_a_conflict(client, service) -> None:
 
 @pytest.mark.unit
 def test_deleting_an_unknown_study_is_not_found(client, service) -> None:
+    """Escenario: se intenta borrar un estudio que no existe.
+    Resultado esperado: responde 404 (no encontrado).
+    """
     from radvol3d.domain.exceptions import StudyNotFoundError
 
     service.delete_study.side_effect = StudyNotFoundError(f"No existe el estudio '{CODE}'.")
@@ -245,6 +290,10 @@ def test_deleting_an_unknown_study_is_not_found(client, service) -> None:
 
 @pytest.mark.unit
 def test_creating_a_radiograph_study_passes_the_input_mode(client, service) -> None:
+    """Escenario: se crea un estudio en modo de una radiografía.
+    Resultado esperado: responde 201 informando ese modo de entrada y el servicio lo
+    recibe como `radiograph`.
+    """
     service.create_study.return_value = study(input_mode=InputMode.RADIOGRAPH)
 
     response = client.post(
@@ -260,6 +309,9 @@ def test_creating_a_radiograph_study_passes_the_input_mode(client, service) -> N
 
 @pytest.mark.unit
 def test_an_unknown_input_mode_is_a_validation_error(client, service) -> None:
+    """Escenario: se crea un estudio con un modo de entrada desconocido (pdf).
+    Resultado esperado: responde 422 y no se llama al servicio.
+    """
     response = client.post(
         "/studies", json={"study_code": CODE, "organ": "lung", "input_mode": "pdf"}
     )
@@ -270,6 +322,11 @@ def test_an_unknown_input_mode_is_a_validation_error(client, service) -> None:
 
 @pytest.mark.unit
 def test_the_status_of_a_radiograph_study_says_whether_it_is_queued(client, service) -> None:
+    """Escenario: se consulta el estado de un estudio en modo radiografía que está en
+    cola remota.
+    Resultado esperado: el estado informa el modo radiografía y el estado remoto
+    (queued), consultándolo al servicio.
+    """
     service.get_study.return_value = study(
         StudyStatus.PROCESSING, input_mode=InputMode.RADIOGRAPH
     )
@@ -286,6 +343,10 @@ def test_the_status_of_a_radiograph_study_says_whether_it_is_queued(client, serv
 def test_the_status_of_a_projections_study_does_not_ask_for_a_remote_state(
     client, service
 ) -> None:
+    """Escenario: se consulta el estado de un estudio en modo de cuatro proyecciones.
+    Resultado esperado: el estado remoto es None y no se consulta el estado remoto (no
+    aplica a este modo).
+    """
     service.get_study.return_value = study(StudyStatus.PROCESSING)
 
     body = client.get(f"/studies/{CODE}/status").json()

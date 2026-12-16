@@ -11,6 +11,10 @@ from radvol3d import config
 
 @pytest.mark.unit
 def test_health_returns_the_system_parameters(client) -> None:
+    """Escenario: un cliente consulta el endpoint de salud `GET /health`.
+    Resultado esperado: responde 200 con estado "ok" y expone los parámetros del
+    sistema (tamaño de grilla y ángulos de proyección) según la configuración.
+    """
     response = client.get("/health")
 
     assert response.status_code == 200

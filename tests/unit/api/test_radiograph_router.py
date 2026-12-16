@@ -26,6 +26,10 @@ def dicom_form(content: bytes = None, name: str = "placa.dcm") -> dict:
 
 @pytest.mark.unit
 def test_a_dicom_is_stored_and_its_size_confirmed(client, service) -> None:
+    """Escenario: se sube un DICOM válido para un estudio en modo radiografía.
+    Resultado esperado: responde 201 confirmando el tamaño del archivo y el servicio lo
+    recibe con su contenido y nombre.
+    """
     response = client.post(f"/studies/{CODE}/radiograph", files=dicom_form())
 
     assert response.status_code == 201
@@ -37,6 +41,10 @@ def test_a_dicom_is_stored_and_its_size_confirmed(client, service) -> None:
 def test_a_file_over_the_limit_is_rejected_with_413_without_storing(
     client, service, monkeypatch
 ) -> None:
+    """Escenario: se sube un DICOM que supera el tamaño máximo permitido.
+    Resultado esperado: responde 413 con un mensaje sobre el tamaño máximo y no se
+    guarda el archivo.
+    """
     monkeypatch.setattr(config, "MAX_RADIOGRAPH_BYTES", 2000)
 
     response = client.post(f"/studies/{CODE}/radiograph", files=dicom_form(fake_dicom(2001)))
@@ -48,6 +56,9 @@ def test_a_file_over_the_limit_is_rejected_with_413_without_storing(
 
 @pytest.mark.unit
 def test_a_file_that_is_not_dicom_is_a_validation_error(client, service) -> None:
+    """Escenario: se sube un archivo que no es un DICOM (un PDF).
+    Resultado esperado: responde 422 con el mensaje de que el archivo no es un DICOM.
+    """
     service.add_radiograph.side_effect = InvalidRadiographError("El archivo no es un DICOM.")
 
     response = client.post(f"/studies/{CODE}/radiograph", files=dicom_form(b"%PDF", "informe.pdf"))
@@ -58,6 +69,9 @@ def test_a_file_that_is_not_dicom_is_a_validation_error(client, service) -> None
 
 @pytest.mark.unit
 def test_a_study_that_already_has_its_radiograph_is_a_conflict(client, service) -> None:
+    """Escenario: se sube un DICOM a un estudio que ya tiene su radiografía.
+    Resultado esperado: responde 409 (conflicto).
+    """
     service.add_radiograph.side_effect = InvalidStudyStateError("ya tiene su radiografia")
 
     response = client.post(f"/studies/{CODE}/radiograph", files=dicom_form())
@@ -67,6 +81,11 @@ def test_a_study_that_already_has_its_radiograph_is_a_conflict(client, service) 
 
 @pytest.mark.unit
 def test_the_mode_is_reported_available_when_the_service_answers(client, service) -> None:
+    """Escenario: se consulta la disponibilidad del modo de una radiografía y el
+    servicio responde que está disponible.
+    Resultado esperado: responde 200 indicando available=True y el tamaño máximo
+    permitido.
+    """
     service.radiograph_mode_available.return_value = True
 
     response = client.get("/radiograph-mode")
@@ -81,6 +100,10 @@ def test_the_mode_is_reported_available_when_the_service_answers(client, service
 
 @pytest.mark.unit
 def test_the_mode_is_reported_unavailable_with_a_clear_message(client, service) -> None:
+    """Escenario: se consulta la disponibilidad del modo y el servicio responde que no
+    está disponible.
+    Resultado esperado: informa available=False con un mensaje claro para el usuario.
+    """
     service.radiograph_mode_available.return_value = False
 
     body = client.get("/radiograph-mode").json()
