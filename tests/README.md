@@ -13,6 +13,7 @@ pertenecen al log enlazado: no se suman como si procedieran de una única ejecuc
 | Arquitectura | [README](architecture/README.md) y [casos](architecture/CASOS_DE_PRUEBA.md) | [PowerShell](architecture/run_architecture_tests.ps1) o [Shell](architecture/run_architecture_tests.sh) | [JUnit: 9 aprobadas](architecture/logs/architecture_results.xml) y [registro de repeticiones](architecture/logs/determinismo.txt). |
 | Concurrencia y carga | [Casos concurrentes](concurrency/README.md) y [escenario Locust](concurrency/load/README.md) | [Locust](concurrency/load/locustfile.py) | [Log: 183 solicitudes, 10 usuarios y 0 fallos](concurrency/load/logs/ejecucion_prueba_concurrencia.log). Los conteos son solicitudes HTTP. |
 | E2E / caja negra | [README](e2e/README.md) y [casos](e2e/CASOS_DE_PRUEBA.md) | [PowerShell](e2e/run_e2e_tests.ps1) | [Log con dobles: 1 aprobada (70.33 s)](e2e/logs/ejecucion_pruebas_e2e.log) y [log con pesos reales EN-1/EN-2: 1 aprobada (167.53 s)](e2e/logs/ejecucion_pruebas_e2e_pesos_reales.log). |
+| Humo de despliegue | [README](humo/README.md) y [casos](humo/CASOS_DE_PRUEBA.md) | [PowerShell](humo/run_smoke_tests.ps1) | [6 aprobadas en cada ejecución contra https://radvol3d.me](humo/README.md#resultados), dos procesos. |
 
 Los [dobles de prueba](fixtures/README.md) ([casos](fixtures/CASOS_DE_PRUEBA.md), [log: 11 aprobadas](fixtures/logs/ejecucion_pruebas_fixtures.log)) son recursos de apoyo para escenarios
 controlados. Las pruebas del visor están en [unit/web](unit/web/) y se ejecutan
@@ -45,8 +46,7 @@ distingue de la duración, que puede variar.
 - Lógica interna y caja blanca: [rutas de éxito y error de ProcessingPipeline,
   cobertura de líneas y ramas, y evidencia de dos ejecuciones](caja_blanca/README.md).
 - Integración, carga, arquitectura y ML: escenarios y evidencias de la tabla.
-- Humo de un despliegue: requiere conservar la comprobación del servicio desplegado;
-  una prueba unitaria de `/health` no sustituye ese registro.
+- Humo de un despliegue: [comprobación del servicio desplegado en https://radvol3d.me en dos procesos independientes](humo/README.md).
 - Agentes de IA: los modelos de reconstrucción y segmentación no constituyen por
   sí mismos un sistema de agentes que ejecute herramientas autónomamente.
 
