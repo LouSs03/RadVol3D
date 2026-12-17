@@ -1,0 +1,7 @@
+2026-12-17T14:09:32-05:00
+Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+Python 3.12.3
+locust 2.48.0 from /home/pals/RadVol3D/venv/lib/python3.12/site-packages/locust (Python 3.12.3)
+commit: 0b652f979fb64ea2594c45bae8bfcf0e0839bd84
+host: https://radvol3d.me
+umbral de fallo: 10 s (decision de la prueba, no del sistema)

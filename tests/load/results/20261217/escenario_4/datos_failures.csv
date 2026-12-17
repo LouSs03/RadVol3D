@@ -1,0 +1,6 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,GET /studies (inicial),"ReadTimeout(ReadTimeoutError(""HTTPSConnectionPool(host='radvol3d.me', port=443): Read timed out. (read timeout=10)""))",276,2026-12-17T19:12:19Z,2026-12-17T19:13:26Z
+GET,GET /studies/[codigo]/status,"ReadTimeout(ReadTimeoutError(""HTTPSConnectionPool(host='radvol3d.me', port=443): Read timed out. (read timeout=10)""))",223,2026-12-17T19:12:13Z,2026-12-17T19:14:09Z
+GET,GET / (pagina),"ReadTimeout(ReadTimeoutError(""HTTPSConnectionPool(host='radvol3d.me', port=443): Read timed out. (read timeout=10)""))",174,2026-12-17T19:12:20Z,2026-12-17T19:14:09Z
+GET,GET /studies,"ReadTimeout(ReadTimeoutError(""HTTPSConnectionPool(host='radvol3d.me', port=443): Read timed out. (read timeout=10)""))",792,2026-12-17T19:12:17Z,2026-12-17T19:14:09Z
+GET,GET /radiograph-mode,"ReadTimeout(ReadTimeoutError(""HTTPSConnectionPool(host='radvol3d.me', port=443): Read timed out. (read timeout=10)""))",200,2026-12-17T19:12:20Z,2026-12-17T19:14:09Z
