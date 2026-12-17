@@ -1,0 +1,73 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.1.1, pluggy-1.6.0 -- <repo>\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: <repo>
+configfile: pyproject.toml
+plugins: anyio-4.15.1, asyncio-1.4.0, cov-7.1.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 22 items
+
+tests/unit/services/test_processing_pipeline.py::test_the_four_stages_run_in_order_and_each_one_is_recorded PASSED [  4%]
+tests/unit/services/test_processing_pipeline.py::test_run_returns_the_data_with_the_four_outputs PASSED [  9%]
+tests/unit/services/test_processing_pipeline.py::test_what_is_saved_is_what_the_stages_produced PASSED [ 13%]
+tests/unit/services/test_processing_pipeline.py::test_the_pipeline_keeps_no_state_between_runs PASSED [ 18%]
+tests/unit/services/test_processing_pipeline.py::test_the_pipeline_has_no_condition_on_the_organ PASSED [ 22%]
+tests/unit/services/test_processing_pipeline.py::test_a_failing_stage_is_recorded_and_raises_stage_failed[1] PASSED [ 27%]
+tests/unit/services/test_processing_pipeline.py::test_a_failing_stage_is_recorded_and_raises_stage_failed[2] PASSED [ 31%]
+tests/unit/services/test_processing_pipeline.py::test_a_failing_stage_is_recorded_and_raises_stage_failed[3] PASSED [ 36%]
+tests/unit/services/test_processing_pipeline.py::test_a_failing_stage_is_recorded_and_raises_stage_failed[4] PASSED [ 40%]
+tests/unit/services/test_processing_pipeline.py::test_a_failing_save_fails_its_stage[save_volume-2] PASSED [ 45%]
+tests/unit/services/test_processing_pipeline.py::test_a_failing_save_fails_its_stage[save_result-4] PASSED [ 50%]
+tests/unit/services/test_processing_pipeline.py::test_if_recording_the_failure_also_fails_the_stage_error_is_still_raised PASSED [ 54%]
+tests/unit/services/test_processing_pipeline.py::test_the_log_names_the_stage_and_the_error_type_but_not_its_text PASSED [ 59%]
+tests/unit/services/test_radiograph_pipeline.py::test_the_four_stages_run_in_order_with_the_remote_model_in_stage_2 PASSED [ 63%]
+tests/unit/services/test_radiograph_pipeline.py::test_a_file_that_is_not_dicom_fails_in_stage_1 PASSED [ 68%]
+tests/unit/services/test_radiograph_pipeline.py::test_a_failing_service_fails_stage_2_and_clears_the_board PASSED [ 72%]
+tests/unit/services/test_radiograph_pipeline.py::test_the_states_of_the_remote_job_reach_the_board PASSED [ 77%]
+tests/integration/services/test_local_pipeline_artifacts.py::test_loader_pipeline_and_real_glb_export_work_together[without_lesion-ordered_files] PASSED [ 81%]
+tests/integration/services/test_local_pipeline_artifacts.py::test_loader_pipeline_and_real_glb_export_work_together[without_lesion-reversed_files] PASSED [ 86%]
+tests/integration/services/test_local_pipeline_artifacts.py::test_loader_pipeline_and_real_glb_export_work_together[with_lesion-ordered_files] PASSED [ 90%]
+tests/integration/services/test_local_pipeline_artifacts.py::test_loader_pipeline_and_real_glb_export_work_together[with_lesion-reversed_files] PASSED [ 95%]
+tests/integration/services/test_local_pipeline_artifacts.py::test_real_pipeline_records_a_result_port_failure_without_completing_stage_four PASSED [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  <repo>\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/integration/services/test_local_pipeline_artifacts.py::test_loader_pipeline_and_real_glb_export_work_together[without_lesion-ordered_files]
+tests/integration/services/test_local_pipeline_artifacts.py::test_loader_pipeline_and_real_glb_export_work_together[without_lesion-reversed_files]
+tests/integration/services/test_local_pipeline_artifacts.py::test_loader_pipeline_and_real_glb_export_work_together[with_lesion-ordered_files]
+tests/integration/services/test_local_pipeline_artifacts.py::test_loader_pipeline_and_real_glb_export_work_together[with_lesion-reversed_files]
+  tests\integration\services\test_local_pipeline_artifacts.py:78: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    @pytest.mark.parametrize("reverse", [False, True], ids=["ordered_files", "reversed_files"])
+
+tests/integration/services/test_local_pipeline_artifacts.py: 48 warnings
+  <repo>\.venv\Lib\site-packages\skimage\measure\_marching_cubes_lewiner.py:237: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+  As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+    ar.shape = shape
+
+tests/integration/services/test_local_pipeline_artifacts.py::test_loader_pipeline_and_real_glb_export_work_together[without_lesion-ordered_files]
+tests/integration/services/test_local_pipeline_artifacts.py::test_loader_pipeline_and_real_glb_export_work_together[without_lesion-reversed_files]
+tests/integration/services/test_local_pipeline_artifacts.py::test_loader_pipeline_and_real_glb_export_work_together[with_lesion-ordered_files]
+tests/integration/services/test_local_pipeline_artifacts.py::test_loader_pipeline_and_real_glb_export_work_together[with_lesion-ordered_files]
+tests/integration/services/test_local_pipeline_artifacts.py::test_loader_pipeline_and_real_glb_export_work_together[with_lesion-reversed_files]
+tests/integration/services/test_local_pipeline_artifacts.py::test_loader_pipeline_and_real_glb_export_work_together[with_lesion-reversed_files]
+tests/integration/services/test_local_pipeline_artifacts.py::test_real_pipeline_records_a_result_port_failure_without_completing_stage_four
+tests/integration/services/test_local_pipeline_artifacts.py::test_real_pipeline_records_a_result_port_failure_without_completing_stage_four
+  <repo>\.venv\Lib\site-packages\skimage\measure\_marching_cubes_lewiner.py:213: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+  As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+    faces.shape = -1, 3
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: <repo>\tests\caja_blanca\results\20261216\run_01\results.xml -
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.14.5-final-0 _______________
+
+Name                                                    Stmts   Miss Branch BrPart  Cover   Missing
+---------------------------------------------------------------------------------------------------
+src\radvol3d\services\pipeline\processing_pipeline.py      53      0      4      0   100%
+---------------------------------------------------------------------------------------------------
+TOTAL                                                      53      0      4      0   100%
+Coverage JSON written to file <repo>\tests\caja_blanca\results\20261216\run_01\coverage.json
+====================== 22 passed, 61 warnings in 10.39s =======================

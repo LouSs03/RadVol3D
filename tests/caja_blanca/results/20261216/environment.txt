@@ -1,0 +1,4 @@
+Commit: 1efedfe866e766ac939d4ada0132e11e3a86bab3
+Windows-11-10.0.26300-SP0
+3.14.5
+pytest=9.1.1, pytest-cov=7.1.0, coverage=7.16.2, numpy=2.5.4, trimesh=5.1.1, scipy=1.18.1, scikit-image=0.26.0
