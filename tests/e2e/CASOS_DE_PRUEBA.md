@@ -1,9 +1,9 @@
 # Casos de prueba — End-to-End (E2E / Caja negra)
 
 Tipo de prueba: **funcional de sistema de caja negra (End-to-End sobre HTTP)**
-Archivos de pruebas: `tests/e2e/test_http_flow.py` y `tests/e2e/test_http_flow_real_weights.py`
+Archivos de pruebas: `tests/e2e/test_http_flow.py`, `tests/e2e/test_http_flow_real_weights.py` y `tests/e2e/test_selenium_ui.py`
 Marcador pytest: `e2e` (y `ml` adicionalmente en el caso con pesos reales)
-Total de casos: **2** (recorrido completo con dobles determinísticos de IA y recorrido completo con pesos reales de producción `EN-1` + `EN-2`)
+Total de casos: **4** (2 recorridos HTTP y 2 recorridos automatizados en navegador Google Chrome con Selenium WebDriver)
 
 ## Justificación de la selección
 
@@ -38,6 +38,8 @@ Cada ejecución recorre secuencialmente los 8 pasos del flujo clínico HTTP:
 |---|---|---|---|---|---|
 | CP-E2E-01 | Recorrido HTTP completo con aplicación real, Supabase real y estrategias dobles de IA (`app_with_fakes.py`) | Código único `it_<uuid>`, órgano `lung`, 4 proyecciones `.npy` válidas (`128×128`, `float32`) generadas por `valid_npy(angle)` | `201` creación → `201` carga de 4 ángulos → `202` proceso → `200` `completed` (4 etapas) → `200` resultado con 1 lesión en `lung` sin `region_id` → mallas `glTF` y volumen `\x93NUMPY` válidos → `200` visor HTML → `204` borrado y `404` posterior | Flujo completo validado en **70.33 s** contra Supabase real; registro temporal eliminado (`204 → 404`) | PASSED |
 | CP-E2E-02 | Recorrido HTTP completo con aplicación real (`create_app()`), Supabase real y pesos reales de producción (`EN-1` 22.47 MB + `EN-2` 23.70 MB + `MarchingCubes`) | Código único `it_real_<uuid>`, órgano `lung`, 4 proyecciones reales de LUNA16 (`4×128×128`, `float32`) | `200` `/health` → `201` creación → `201` carga → `202` inferencia real → `200` `completed` (4 etapas, `total_time_sec` no nulo) → descarga binaria válida de `organ.glb`, `tumor.glb` y `volume.npy` → `200` visor HTML → `204` borrado y `404` posterior | Flujo completo validado en **167.53 s** (`total_time_sec=117.06 s`, `organ.glb=540,804 B`, `tumor.glb=172 B`, `volume.npy=8,388,736 B`); registro eliminado (`204 → 404`) | PASSED |
+| CP-E2E-SEL-01 | Automatización E2E en Google Chrome con Selenium WebDriver — Modo 1 Radiografía DICOM real sobre `https://radvol3d.me` | Código `it_sel_rx_<uuid>`, paciente `Prueba Selenium`, archivo DICOM real `torax_pa_real_test1.dcm` | Login → creación de estudio en modo 1 radiografía → subida DICOM → procesamiento `X2CT-GAN` → apertura de `radiograph_viewer.html` con canvas WebGL visible → limpieza temporal | Flujo UI completo validado en Chrome real contra producción; estudio temporal eliminado | PASSED |
+| CP-E2E-SEL-02 | Automatización E2E en Google Chrome con Selenium WebDriver — Modo 4 Proyecciones `.npy` sobre `https://radvol3d.me` | Código `it_sel_4v_<uuid>`, paciente `Prueba Selenium`, 4 `.npy` reales (`0°, 45°, 90°, 135°`) | Login → creación de estudio en modo 4 proyecciones → carga múltiple de 4 `.npy` → procesamiento `EN-1`/`EN-2` → apertura del visor 3D (`#cv3d`, mallas y lesiones cargadas) → clic en `Eliminar estudio` + confirmación → retorno al historial | Flujo UI completo validado en Chrome real (suite Selenium completa: **2 passed en 319.59 s**) | PASSED |
 
 ### Correspondencia con las funciones de prueba
 
@@ -45,6 +47,8 @@ Cada ejecución recorre secuencialmente los 8 pasos del flujo clínico HTTP:
 |---|---|---|
 | CP-E2E-01 | `tests/e2e/test_http_flow.py` | `test_a_study_goes_from_creation_to_the_viewer_and_is_deleted` |
 | CP-E2E-02 | `tests/e2e/test_http_flow_real_weights.py` | `test_a_study_runs_end_to_end_with_real_weights` |
+| CP-E2E-SEL-01 | `tests/e2e/test_selenium_ui.py` | `test_selenium_e2e_single_radiograph_mode` |
+| CP-E2E-SEL-02 | `tests/e2e/test_selenium_ui.py` | `test_selenium_e2e_four_projections_mode` |
 
 ## Criterio de fallo
 
@@ -79,5 +83,8 @@ Los logs y reportes congelados de las ejecuciones documentadas están versionado
 | `ejecucion_pruebas_e2e_pesos_reales.log` | Salida completa de consola de `CP-E2E-02` con pesos reales (`1 passed in 167.53s`) |
 | `e2e_real_weights_results.xml` | Resultado JUnit XML de `CP-E2E-02` |
 | `e2e_real_weights_results.html` | Reporte HTML estructurado de `CP-E2E-02` |
+| `ejecucion_selenium_e2e.log` | Salida completa de consola de Selenium WebDriver (`2 passed in 319.59s`) |
+| `selenium_e2e_results.xml` | Resultado JUnit XML de `CP-E2E-SEL-01` y `CP-E2E-SEL-02` |
+| `selenium_e2e_results.html` | Reporte HTML estructurado de `CP-E2E-SEL-01` y `CP-E2E-SEL-02` |
 
 La carpeta `tests/e2e/reports/` permanece en `.gitignore` porque se sobreescribe en cada corrida local; `tests/e2e/logs/` conserva la evidencia verificable de la entrega.
