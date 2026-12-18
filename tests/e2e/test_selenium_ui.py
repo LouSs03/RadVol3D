@@ -27,7 +27,7 @@ from selenium import webdriver  # noqa: E402
 from selenium.common.exceptions import TimeoutException  # noqa: E402
 from selenium.webdriver.chrome.options import Options  # noqa: E402
 from selenium.webdriver.common.by import By  # noqa: E402
-from selenium.webdriver.support import expected_conditions as EC  # noqa: E402
+from selenium.webdriver.support import expected_conditions as ec  # noqa: E402
 from selenium.webdriver.support.ui import WebDriverWait  # noqa: E402
 
 pytestmark = pytest.mark.e2e
@@ -126,9 +126,9 @@ def _login_and_open_new_study(driver: webdriver.Chrome, wait: WebDriverWait) -> 
         driver.find_element(By.CSS_SELECTOR, "#login-form button[type='submit']").click()
         _pause(2.0)
 
-    nav_new = wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, '#nav button[data-go="new"]')))
+    nav_new = wait.until(ec.element_to_be_clickable((By.CSS_SELECTOR, '#nav button[data-go="new"]')))
     nav_new.click()
-    wait.until(EC.visibility_of_element_located((By.ID, "f-code")))
+    wait.until(ec.visibility_of_element_located((By.ID, "f-code")))
     _pause(1.2)
 
 
@@ -189,12 +189,12 @@ def test_selenium_e2e_single_radiograph_mode(browser: webdriver.Chrome) -> None:
         file_input.send_keys(str(dicom_path.resolve()))
         _pause(1.5)
 
-        upload_btn = wait.until(EC.element_to_be_clickable((By.ID, "btn-upload")))
+        upload_btn = wait.until(ec.element_to_be_clickable((By.ID, "btn-upload")))
         browser.execute_script("arguments[0].scrollIntoView({block: 'center'});", upload_btn)
         _pause(0.8)
         upload_btn.click()
 
-        process_btn = wait.until(EC.element_to_be_clickable((By.ID, "btn-process")))
+        process_btn = wait.until(ec.element_to_be_clickable((By.ID, "btn-process")))
         _pause(1.2)
         _save_shot(browser, "02_rx_dicom_subido")
         process_btn.click()
@@ -205,14 +205,14 @@ def test_selenium_e2e_single_radiograph_mode(browser: webdriver.Chrome) -> None:
         _save_shot(browser, "03_rx_procesando")
 
         long_wait = WebDriverWait(browser, 180, poll_frequency=2.0)
-        open_btn = long_wait.until(EC.element_to_be_clickable((By.ID, "btn-open")))
+        open_btn = long_wait.until(ec.element_to_be_clickable((By.ID, "btn-open")))
         _pause(1.5)
         _save_shot(browser, "04_rx_completado")
         open_btn.click()
 
         # Redireccion al visor especifico de 1 radiografia y espera completa de renderizado
         wait.until(lambda d: "radiograph_viewer.html" in d.current_url)
-        wait.until(EC.visibility_of_element_located((By.TAG_NAME, "canvas")))
+        wait.until(ec.visibility_of_element_located((By.TAG_NAME, "canvas")))
         _pause(VIEWER_HOLD_SEC)
         _save_shot(browser, "05_rx_visor_3d")
     finally:
@@ -237,12 +237,12 @@ def test_selenium_e2e_four_projections_mode(browser: webdriver.Chrome) -> None:
         file_many.send_keys("\n".join(str(p.resolve()) for p in proj_files))
         _pause(1.8)
 
-        upload_btn = wait.until(EC.element_to_be_clickable((By.ID, "btn-upload")))
+        upload_btn = wait.until(ec.element_to_be_clickable((By.ID, "btn-upload")))
         browser.execute_script("arguments[0].scrollIntoView({block: 'center'});", upload_btn)
         _pause(0.8)
         upload_btn.click()
 
-        process_btn = wait.until(EC.element_to_be_clickable((By.ID, "btn-process")))
+        process_btn = wait.until(ec.element_to_be_clickable((By.ID, "btn-process")))
         _pause(1.5)
         _save_shot(browser, "07_4v_proyecciones_subidas")
         process_btn.click()
@@ -253,13 +253,13 @@ def test_selenium_e2e_four_projections_mode(browser: webdriver.Chrome) -> None:
 
         # En VPS CPU, el pipeline de 4 vistas (EN-1 + EN-2 + mallas) toma ~2-3 min.
         long_wait = WebDriverWait(browser, 360, poll_frequency=3.0)
-        open_btn = long_wait.until(EC.element_to_be_clickable((By.ID, "btn-open")))
+        open_btn = long_wait.until(ec.element_to_be_clickable((By.ID, "btn-open")))
         _pause(1.5)
         _save_shot(browser, "09_4v_completado")
         open_btn.click()
 
         wait.until(lambda d: "on" in (d.find_element(By.ID, "v-viewer").get_attribute("class") or ""))
-        wait.until(EC.visibility_of_element_located((By.ID, "cv3d")))
+        wait.until(ec.visibility_of_element_located((By.ID, "cv3d")))
         # Esperar a que carguen las lesiones y las mallas 3D (que desaparezca el aviso de carga #vw-msg).
         WebDriverWait(browser, 60).until(
             lambda d: "Cargando" not in (d.find_element(By.ID, "f-title").text or "")
@@ -272,12 +272,12 @@ def test_selenium_e2e_four_projections_mode(browser: webdriver.Chrome) -> None:
         _save_shot(browser, "10_4v_visor_3d")
 
         # Eliminar el estudio desde el propio boton de la interfaz y confirmar alerta
-        delete_btn = wait.until(EC.element_to_be_clickable((By.ID, "btn-delete")))
+        delete_btn = wait.until(ec.element_to_be_clickable((By.ID, "btn-delete")))
         browser.execute_script("arguments[0].scrollIntoView({block: 'center'});", delete_btn)
         _pause(1.0)
         delete_btn.click()
         try:
-            alert = WebDriverWait(browser, 10).until(EC.alert_is_present())
+            alert = WebDriverWait(browser, 10).until(ec.alert_is_present())
             _pause(1.2)
             alert.accept()
         except TimeoutException:
